@@ -312,9 +312,13 @@ Any issues, bugs, or feature requests are always welcome to be reported directly
 
 ## License
 
-- [Ensemble](https://github.com/janckoch/Ensemble) with [???]()
+- **Project license.** [GNU General Public License, version 3](LICENSE).
+- **Required libWrapper module.** The manifest requires the separately installed [libWrapper module](https://github.com/ruipin/fvtt-lib-wrapper), licensed under the [GNU Lesser General Public License, version 3](https://github.com/ruipin/fvtt-lib-wrapper/blob/master/LICENSE).
+- **Foundry Virtual Tabletop.** The platform’s [End User License Agreement](https://foundryvtt.com/article/license/) includes the Limited License for Package Development.
 
-This package is under an [MIT license](LICENSE) and the [Foundry Virtual Tabletop Limited License Agreement for module development](https://foundryvtt.com/article/license/).
+See **[Third-party notices](THIRD_PARTY_NOTICES.md)** for the upstream license references.
+
+- [Ensemble](https://github.com/janckoch/Ensemble) with [???]()
 
 ## Acknowledgements
 
