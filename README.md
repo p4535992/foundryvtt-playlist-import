@@ -22,18 +22,18 @@ This module aims to simplify the process of adding multiple music tracks to Foun
 
 If you're like me, you probably enjoy amassing a large collection of songs to play for your players! However, importing your songs one at a time can be sluggish and time consuming. Playlist importer allows you to bulk import all of your songs!
 
+The module reads a folder of your Foundry data (local `data`, `public` or S3), recreates the folder tree as Foundry folders and creates one playlist per folder with every audio file inside it. The import can be repeated at any time: only the new files are added, and the documents created by the module are the only ones it ever deletes.
+
 I will only personally be maintaining the most recent version of foundry. In short, this means you may not get backwards compatibility for any breaking changes.
 Fortunately, you should be able to use releases to download a compatible version if it exists.
 
-![example](wiki/imgs/example.gif)
+![Playlist directory imported from the music folder](wiki/imgs/playlist-directory.png)
 
-This is a module that enables drag and drop functionality for sound files too.
-
-![img](wiki/imgs/ensemble.gif)
+This is a module that enables drag and drop functionality for sound files too: drop one or more audio files on the playlist directory and the module uploads them and creates the playlist for you.
 
 ## Installation
 
-It's always better and easier to install modules through in in app browser.
+It's always better and easier to install modules through the in-app browser.
 
 To install this module manually:
 
@@ -44,137 +44,136 @@ To install this module manually:
 4. Click 'Install' and wait for installation to complete
 5. Don't forget to enable the module in game using the "Manage Module" button
 
-## Known issue
+## Features
 
-- The dialog need some very adjustament, for now just ignore what you see, for lack of the time on developer side, anyone is welcome to open a PR with a loading dialog.
+1. Bulk import of an entire folder tree in one click.
+2. Foundry folders and playlists that mirror the disk structure (one playlist per folder), or one playlist per folder with the legacy method.
+3. Re-import without duplicates: duplicate checking, playlist override and "delete before import" for the documents created by the module.
+4. Only audio files are imported (`aac`, `flac`, `m4a`, `mid`, `mp3`, `ogg`, `opus`, `wav`, `webm`), with the track names cleaned up automatically.
+5. Two buttons in the playlist directory (`Playlist Import`, `Delete All Imported Playlist`) and a `Playlist-Importer Memory Clear` button in the sidebar **Settings** tab.
+6. Drag and drop of audio files on the playlist directory, with three different behaviours.
+7. Translations: English, Spanish, French.
 
-### Features
+### What the module does not do
 
-1. Allows for quick importation of songs into FVTT
-2. Only adds songs that haven't been added already (can be disabled) . NOTE: This applies only for songs added by Playlist-importer
-3. Delete imported playlist
-4. Build playlist by following the hiearchy of folder or one paylist fr every folder
-5. Just drop one or more audio files into you playlist directory. Ensemble uploads them and creates a playlist.
+- It never deletes a playlist or a folder it did not create: every document created by the import carries the `isPlaylistImported` flag.
+- The unit of work is a folder: the files placed directly in the base music directory go to the playlist named after the base directory.
+- It does not run on the server: the import is a client-side loop, so the browser tab must stay open until the progress prompt closes.
+- The duplicate memory is keyed by playlist and track name, so the track names should be unique across the folders.
 
-### It's a feature not a bug!
-
-Please read the following, as it may answer any questions as to unexpected behavior.
-
-NOTE:
-
-1. Currently only .mp3, .mp4, .ogg, .wav, .m4a and .flac files are imported. All other types are excluded.
-1. Organization is force upon you! This means, that when you select your base directory in which to import, only folders within the base directory are checked, not the files. In otherwords, you must subdivide your music into folders inside the base directory.
-1. Songs added by playlist-importer will be excluded from being added again by the import function. This means, songs names should be unique! Make sure to avoid duplicate names across folders.
-1. Nested folders will result in unsuccessful importations. This will be addressed in future builds
-1. For general efficiency questions, refer to the "Efficiency" section below.
-1. Spaces in folder names should no longer cause issues. Please contact me if they cause trouble.
-
-### Usage
+## Usage
 
 _Note_: The paths are vague, as you may have a different data path for your instance of FoundryVTT. If you have questions, feel free to message me.
 
-1. Download and install the mod, then enable it on Foundry.
-2. Inside of your "/FoundryVTT/Data/" folder, create a new folder called "music" (or any category you prefer).
-3. Inside of your module settings, navigate to Playlist import and select the desire base directory (music in this example).
-    1. Note 1: If using S3, The Forge, or something similar be sure to select the proper source in the settings
-    2. Note 2: If using S3 specifically, please name the bucket you are using within the "bucket" section of the playlist-importer settings. If you're not using S3, you can ignore this option.
-4. Inside of your "/FoundryVTT/Data/music" folder, you _must_ create subfolders, perhaps with genres and types.
-5. Place your music files inside the corresponding folder names (Refer to structure below)
-6. Inside of FoundryVTT, select the playlist sidebar tab.
-7. Click "Playlist Import" to receive a conformation prompt.
-8. Select "Begin Import" to wait for imports to finish.
-9. A prompt will appear confirming task completion, confirm, and enjoy the music!
+1. Download and install the module, then enable it in your world.
+2. Inside your `/FoundryVTT/Data/` folder create a folder for your music (`music` in the examples).
+3. Open **Game Settings → Configure Settings → Playlist Importer** and set:
+    1. **Select source:** `data`, `public` or `s3`.
+    2. **Base music directory:** the folder created at step 2 (`music`).
+    3. **S3 Bucket:** only when the source is `s3`, the name of the bucket.
+    4. **Use the new folder structure creation method:** enabled to create Foundry folders and playlists, disabled to create only playlists.
+4. Fill the folder with your music, organized in subfolders (see the structure below).
+5. Open the **Playlists** sidebar tab and click **Playlist Import**.
+6. Confirm with **Begin Import** and wait for the progress prompt to close.
+7. A prompt confirms that the task is completed: the folders and the playlists are already in the sidebar.
 
-![Loading](wiki/imgs/loading.gif)
+![Import confirmation dialog](wiki/imgs/import-dialog.png)
+
+![Import in progress with the progress bar](wiki/imgs/import-progress.png)
+
+The import can be repeated as many times as you want: the documents created by the module are tagged, so **Delete All Imported Playlist** (or the **Delete playlist before import** setting) removes only them, and the duplicate checker skips the tracks that are already in the playlists.
 
 ### Example Structure
 
-```
-    | /FoundryVTT/Data
-    |
-    |---> /music <----- This should be selected as the directory
-    |     |
-    |     |------> /battle_songs
-    |     |        |
-    |     |        |----> cool_battle.mp3
-    |     |        |
-    |     |------> /epic_songs
-    |     |        |
-    |     |        |----> epic_battle.mp3
-    |     |        |----> last_stand.mp4
-    |     |------> /tavern_songs
-    |     |        |
-    |     |        |----> gnarly_gnomes.mp3
-    |     |        |
-    |     |------> /peaceful_songs
-    |     |        |
-    |     |        |----> safety.mp3
-    |     |        |----> just_kidding.mp4
+The screenshots above come from this tree, where `music` is the **Base music directory**:
 
 ```
+/FoundryVTT/Data
+|
+|---> /music <----- This should be selected as the base music directory
+|     |
+|     |------> 00 - main theme.mp3
+|     |
+|     |------> /battle
+|     |        |
+|     |        |----> 01 - drums of war.mp3
+|     |        |----> 02 - last stand.mp3
+|     |
+|     |------> /tavern
+|     |        |
+|     |        |----> 01 - merry lute.mp3
+|     |        |----> 02 - drunken song.mp3
+|     |
+|     |------> /ambient
+|              |
+|              |----> /dungeon
+|                     |
+|                     |----> 01 - deep echoes.mp3
+```
+
+With the new folder structure creation method the result is:
 
 ```
-// > BASE ARCHITECTURE <
-MUSIQUE
-|-- 1.mp3
-|-- 2.mp3
-|-- 3.mp3
-|-- FA
-|   |-- FA1.mp3
-|   |-- FA2.mp3
-|-- FB
-|   |-- FBA
-|       |-- FBA1.mp3
-|-- FC (empty folder)
+music                  (playlist, 1 sound)
+music/battle           (folder + playlist, 2 sounds)
+music/tavern           (folder + playlist, 2 sounds)
+music/ambient          (folder + playlist, no sound)
+music/ambient/dungeon  (folder + playlist, 1 sound)
 ```
+
+An empty folder becomes an empty playlist unless **Skip empty folders** is enabled, and **Maintain original folder name** names the playlists after the last segment of the path (`battle` instead of `music/battle`).
 
 ## Settings
 
-- **Songs:**
-- **Base music directory:** Select a directory to serve as the base directory for music import",
-- **Select source:** Options include ",
-- **S3 Bucket:** If using an s3 bucket, enter in the name of the bucket here.",
-- **Set repeat for tracks:** Should tracks be set to repeat by default?",
-- **Set stream for tracks:** Should tracks be set to stream by default?",
-- **Set default volume:** On a scale from 0.0 - 1.0",
-- **Set Fading Time:** Put a fading time to imported songs (in ms, default is 0)
-- **Song Duplicate Checker:** Checks during the importation process to see if duplicate songs exist, excluding them if true.",
-- **Reassign Regex:** Adjust the regex to delete unnecessary based on personal preference. This is used in the first pass to remove things like '-' '\_' and leading numbers.",
-- **Override playlist:** If enabled if a playlist with the same name is founded during the import it will be override",
-- **Delete playlist before import:** If enabled if a playlist has the flag of the 'playlist import module' it will be deleted before try the new import. This is useful for when you delete some folder on the disk and want to remove the old playlist on the game.",
-- **Maintain original folder name:** Instead using the hierarchy naming this setting will force to create a playlist with the name of the current folder so instead 'parent_child' will be 'child'"
-- **Use the new folder structure creation method :** This setting if enable change the import method and use the new "neoBeginPlaylistImport" import method that use a progress bar in a prompt and replicate the directory structure, creating foundryVTT folders and playlists instead of only playlists
+![Playlist Importer settings](wiki/imgs/module-settings.png)
 
-### Attributions
+The screenshot shows a sample configuration (folder import enabled, delete before import enabled); the defaults are in the table.
+
+| Setting                                      | Default          | Description                                                                                                                   |
+| -------------------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Select source:                               | `data`           | Storage of the music folder: `data`, `public` or `s3`.                                                                        |
+| Base music directory                         | `music`          | Folder to import, relative to the selected source.                                                                            |
+| S3 Bucket:                                   | _(empty)_        | Bucket name, only for the `s3` source.                                                                                        |
+| Use the new folder structure creation method | `true`           | Creates Foundry folders and playlists that mirror the disk structure; when disabled the legacy method creates only playlists. |
+| Set repeat for tracks                        | `false`          | Default `repeat` of the imported sounds.                                                                                      |
+| Set stream for tracks                        | `false`          | Default `stream` of the imported sounds.                                                                                      |
+| Set default fading Time                      | `0`              | Fade time in ms applied to the imported sounds (1000 ms = 1 s).                                                               |
+| Set default volume                           | `0.5`            | Volume from `0.0` to `1.0` applied to the imported sounds.                                                                    |
+| Song Duplicate Checker                       | `true`           | Skips the tracks already present in the target playlist.                                                                      |
+| Reassign Regex                               | `^\d\d+ *_*-* *` | Regex used to clean the track names (leading numbers, dashes, underscores).                                                   |
+| Override playlist                            | `true`           | Updates the existing playlist with the same name instead of creating a second one, so the ids are preserved.                  |
+| Delete playlist before import                | `false`          | Deletes the playlists and the folders created by the module before importing again.                                           |
+| Maintain original folder name                | `false`          | Names the playlist after the last folder of the path instead of the full hierarchy.                                           |
+| Skip empty folders                           | `false`          | Does not create a playlist for a folder without audio files.                                                                  |
+| Enable debugging                             | `false`          | Prints the debug messages of the module in the browser console.                                                               |
+
+**Songs** is the internal memory of the imported tracks (a hidden world setting, `config: false`): the **Playlist-Importer Memory Clear** button of the sidebar **Settings** tab resets it.
+
+## Attributions
 
 Thanks to Ariphaos for their help with creating a more user friendly naming convention when importing playlists!
 
 Thanks to Sciguymjm for all the suggestions for improvements to the importer!
 Thanks to users JJBocanegra, Jlanatta, and JMMarchant, and mikkerlo for assisting in the development of Playlist Importer.
 
-### Language Translations
+## Language Translations
 
 Spanish: Thanks to Lozalojo for providing the Spanish translation.
 
 French: Thanks to Clement for providing the French translation.
 
-### Efficiency
+## Performance
 
-Songs are added to a generalized hashtable that is checked each time a song is asked to be added. In this implementation, I use the name of the song as the key in which to add to the hashtable. This is the primary reason that unique song names should be used. When attempting to add a song, the hashtable is checked to see if an entry has already been added. Given the notion of hashtables, this should be constant time and at worse O(n) time (if identical song names are used) as it degrades to a list.
+The duplicate check is a lookup on the sounds of the target playlist plus the world-level memory of the imported tracks (`Songs`), so the cost of an import is dominated by the number of files and by the storage: every folder is browsed once and the sounds are added one by one.
 
-This leaves us with the remainder of the operations. Generally hand waiving the API call to add to the playlist as constant time, since it should be adding to the database of songs, we can assume that remaining operations are roughly O(N).
+Two practical consequences:
 
-As such here is the plotted time complexity graph for up to 525 songs added at a time. You can see an .html file generated by plotly in images, if you're interested.
+- the track names should be unique across the folders, because the memory is keyed by playlist and track name;
+- a large library is faster on a local `data` folder than on a remote S3 bucket, where every browse and every file read is a network round trip.
 
-![Time Complexity Graph](wiki/imgs/Plot.png)
+## The new import method
 
-Note, because we've assumed that checking if a file exists is constant time, the running time is still approx O(N) as the operation to add scales off the number of files.
-
-Additionally, you times should be faster! To test this, file operations were run on an old HDD approx ~6 years old. This likely means that you should experience better times.
-
-### The new import method
-
-The new import method "neoBeginPlaylistImport" work like this :
+The new import method "neoBeginPlaylistImport", enabled by the **Use the new folder structure creation method** setting, works like this:
 
 - first it get all the module settings in variables for later uses
 - Then it initialize a FILO (first in, last out) stack by adding the setted "Base music directory" first
@@ -189,7 +188,7 @@ It also do a lot of other work in the main loop such as :
 - creating and updating the progress bar prompt
 - checking for duplicates, skipping empty folders, filtering to import only audio files, sanitize audio names...
 
-#### For the progress bar prompt
+### For the progress bar prompt
 
 Here some explain on how the progress bar work :
 all the creation is on the **"\_playlistStatusPrompt"** method
@@ -201,7 +200,7 @@ all the creation is on the **"\_playlistStatusPrompt"** method
 
 And for updating this big object we use another method that we call in the import loop **"\_incrementPlaylistStatusPromptProgressBar"**, we pass the big object **"\_playlistStatusPrompt"** return to us and the increment we want to add to our counters and the method will update the values and the text of our progress Dialog/prompt.
 
-### Drag and Drop
+## Drag and Drop
 
 This module have a **DROP** feature (as in Drag&Drop, you drag audio files and drop them) for audio files on the in game AUDIO tab of FoundryVTT
 three behaviours exist for now
@@ -234,7 +233,7 @@ for all the targets :
 - with the "Enable duplicate checking" setting enabled, an audio file already present in the target playlist is skipped
 - dropping on a folder created by the module uploads the audio files inside that folder path, without repeating the configured base directory
 
-#### for the technical side of the Drop
+### For the technical side of the Drop
 
 it start on the hook for when the PLAYLIST/AUDIO tab appear on the in game screen
 linked to this method : `hookRenderPlaylistDirectory`
@@ -267,11 +266,15 @@ we pass :
 
 and now on the `_DropImportAudioFiles` method, we use same brick of code to adapt our behaviours based on the `targetType`, based of what said before on the drag and drop part of the document, we take a lot of infos and variables from the settings, then we create some folder or playlist, create a directory on the system for the folder part, and at last we can launch the upload of the audio files and then Import them once on the server.
 
-## Known issue
+## Known limitations
 
-# API
+- The import is a client-side loop: the tab must stay open until the progress prompt closes, and a reload in the middle of an import leaves the work half done (a new import completes it).
+- Only the documents created by the module are deleted by **Delete All Imported Playlist** and by the **Delete playlist before import** setting; a playlist or folder created by hand is never touched.
+- The configured storage must exist and be readable: an unreachable folder or an `s3` source without an S3 configuration stops the import with a warning (`Cannot read the folder "..." from the "..." storage`).
+- The duplicate memory is keyed by playlist and track name, so two different files with the same name in the same folder are imported once.
+- The track names are cleaned up by the **Reassign Regex** setting: an aggressive regex can make two different files collide.
 
-# Build
+## Build
 
 The module uses the build toolchain of [foundryvtt-module-template](https://github.com/p4535992/foundryvtt-module-template).
 See [Development](wiki/development.md) for the complete command reference.
@@ -335,8 +338,6 @@ Any issues, bugs, or feature requests are always welcome to be reported directly
 - **Foundry Virtual Tabletop.** The platform’s [End User License Agreement](https://foundryvtt.com/article/license/) includes the Limited License for Package Development.
 
 See **[Third-party notices](THIRD_PARTY_NOTICES.md)** for the upstream license references.
-
-- [Ensemble](https://github.com/janckoch/Ensemble) with [???]()
 
 ## Acknowledgements
 

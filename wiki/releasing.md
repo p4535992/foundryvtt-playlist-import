@@ -51,6 +51,11 @@ prepares an isolated package with `npm run release:prepare`, verifies the artifa
   and `wiki/`.
 - `module.json` — byte-identical to the manifest inside the archive, pointing to the stable
   latest manifest for a stable release.
+- `install-section.md` and `changelog-section.md` — the release description, rendered from
+  `.github/RELEASE_TEMPLATE.md` and from the dated `CHANGELOG.md` entry. The template must keep
+  the `<!-- foundry-module-template:installation:start -->` and
+  `<!-- foundry-module-template:installation:end -->` markers and may only use the documented
+  placeholders, otherwise `npm run release:prepare` stops before writing any artifact.
 
 ## Notes
 

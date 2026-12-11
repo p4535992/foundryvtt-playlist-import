@@ -6,10 +6,6 @@ Notable changes to the Playlist Importer module are recorded here. Entries follo
 
 ## [Unreleased]
 
-### Fixed
-
-- Await the deletion of the imported folders and playlists before a re-import with `shouldDeletePlaylist`, and delete the sub folders together with their parent instead of reparenting them, so the new import starts on a clean world and the same folder name no longer appears twice.
-
 ## [14.0.2] - 2026-12-11
 
 ### Added
@@ -37,6 +33,7 @@ Notable changes to the Playlist Importer module are recorded here. Entries follo
 - Watch the multiple selection marker on the whole playlist directory and recompute it globally, so the guard also works when the marker is added to a descendant.
 - Accept file drops anywhere in the playlist directory tab with the plain behaviour as fallback, and leave the Foundry document drag and drop untouched.
 - Report an unreachable storage or folder with a notification instead of an unhandled promise rejection, so a misconfigured s3 bucket or a missing directory is explained to the user.
+- Await the deletion of the imported folders and playlists before a re-import with `shouldDeletePlaylist`, and delete the sub folders together with their parent instead of reparenting them, so the new import starts on a clean world and the same folder name no longer appears twice.
 
 ## [14.0.1]
 

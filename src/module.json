@@ -21,15 +21,15 @@
   "media": [
     {
       "type": "screenshot",
-      "url": "https://github.com/p4535992/media/raw/master/foundryvtt-playlist-import/create_pin.png"
+      "url": "https://raw.githubusercontent.com/p4535992/foundryvtt-playlist-import/main/wiki/imgs/playlist-directory.png"
     },
     {
       "type": "screenshot",
-      "url": "https://github.com/p4535992/media/raw/master/foundryvtt-playlist-import/note-config.png"
+      "url": "https://raw.githubusercontent.com/p4535992/foundryvtt-playlist-import/main/wiki/imgs/import-progress.png"
     },
     {
       "type": "screenshot",
-      "url": "https://github.com/p4535992/media/raw/master/foundryvtt-playlist-import/journal-preview.png"
+      "url": "https://raw.githubusercontent.com/p4535992/foundryvtt-playlist-import/main/wiki/imgs/module-settings.png"
     }
   ],
   "languages": [
