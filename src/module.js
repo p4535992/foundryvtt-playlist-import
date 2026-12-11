@@ -1155,6 +1155,12 @@ class PlaylistImporter {
    * @returns
    */
   async _DropImportAudioFiles(targetType, targettedFolderName, targettedPlaylistName, audioFiles) {
+    // A drop can carry only non audio files, in that case there is nothing to import
+    if (!audioFiles || audioFiles.length === 0) {
+      debug(`No audio file was found in the drop event, nothing to import`);
+      return;
+    }
+
     // BUILD UPLOAD PATH
     var source = game.settings.get(CONSTANTS.MODULE_NAME, "source");
     var rootDir = game.settings.get(CONSTANTS.MODULE_NAME, "folderDir");
@@ -1203,7 +1209,10 @@ class PlaylistImporter {
       targettedImportPlaylist = pl;
 
       //// Folder creation on system if it does not exist to better manage audio files
-      rootDir = rootDir + "/" + folderDir;
+      //// A folder created by the module is named with its full relative path, so it must not be prefixed twice
+      rootDir = targettedFolderName.startsWith(rootDir + "/")
+        ? targettedFolderName
+        : rootDir + "/" + targettedFolderName;
       await createUploadFolderIfMissing(source, rootDir);
       debug(`Folder : ${targettedFolderName} was created on the FoundryVTT system at ${source + "/" + rootDir}`);
     } else if (targetType === "PLAYLIST") {
@@ -1220,6 +1229,12 @@ class PlaylistImporter {
     // UPLOAD PART
     var sounds = [];
     for (const audioFile of audioFiles) {
+      var soundName = PlaylistImporter._convertToUserFriendly(PlaylistImporter._getBaseName(audioFile.name));
+      // The duplicate checking setting must behave like the import paths do
+      if (dupCheck && targettedImportPlaylist.sounds.getName(soundName) !== undefined) {
+        debug(`Audio ${soundName} already exist in the playlist ${targettedImportPlaylist.name}, we skip it`);
+        continue;
+      }
       let response = await foundry.applications.apps.FilePicker.implementation.upload(
         source,
         rootDir,
@@ -1227,9 +1242,11 @@ class PlaylistImporter {
         {},
         { notify: true },
       );
-      var soundName = PlaylistImporter._convertToUserFriendly(PlaylistImporter._getBaseName(audioFile.name));
       debug(`Audio file : ${soundName} was drop uploaded to foundryVTT server path : ${source + "/" + rootDir}`);
       sounds.push({ name: soundName, path: response.path, repeat: shouldRepeat, volume: logVolume });
+    }
+    if (sounds.length === 0) {
+      return;
     }
     await targettedImportPlaylist.createEmbeddedDocuments("PlaylistSound", sounds);
   }

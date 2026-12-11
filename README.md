@@ -223,6 +223,12 @@ for **PLAYLIST** :
   - It will import the audio files into this specific playlist
   - it will upload the audio files into the configured folder set in the module settings
 
+for all the targets :
+
+- a drop containing no audio file is ignored, no playlist is created
+- with the "Enable duplicate checking" setting enabled, an audio file already present in the target playlist is skipped
+- dropping on a folder created by the module uploads the audio files inside that folder path, without repeating the configured base directory
+
 #### for the technical side of the Drop
 
 it start on the hook for when the PLAYLIST/AUDIO tab appear on the in game screen
