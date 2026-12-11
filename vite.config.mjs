@@ -86,7 +86,7 @@ export default () => {
       },
       proxy: {
         // Serves static files from main Foundry server.
-        [`^(/${s_PACKAGE_ID}/(images|fonts|assets|lang|languages|packs|styles|templates|style.css))`]:
+        [`^(/${s_PACKAGE_ID}/(images|fonts|assets|lang|packs|styles|templates|style.css))`]:
           "http://127.0.0.1:30000",
 
         // All other paths besides package ID path are served from main Foundry server.
@@ -150,10 +150,6 @@ export default () => {
           {
             src: normalizePath(path.resolve(__dirname, './src/lang')) + '/[!.]*',
             dest: normalizePath(path.resolve(__dirname, `./dist/${s_MODULE_ID}/lang`)),
-          },
-          {
-            src: normalizePath(path.resolve(__dirname, './src/languages')) + '/[!.]*',
-            dest: normalizePath(path.resolve(__dirname, `./dist/${s_MODULE_ID}/languages`)),
           },
           {
             src: normalizePath(path.resolve(__dirname, './src/styles')) + '/**/*.css',

@@ -47,12 +47,17 @@
     {
       "lang": "en",
       "name": "English",
-      "path": "languages/en.json"
+      "path": "lang/en.json"
     },
     {
       "lang": "es",
       "name": "Español",
-      "path": "languages/es.json"
+      "path": "lang/es.json"
+    },
+    {
+      "lang": "fr",
+      "name": "Français",
+      "path": "lang/fr.json"
     }
   ],
   "scripts": [],
@@ -66,8 +71,8 @@
   "url": "https://github.com/p4535992/foundryvtt-playlist-import",
   "manifest": "https://github.com/p4535992/foundryvtt-playlist-import/releases/download/14.0.1/module.json",
   "download": "https://github.com/p4535992/foundryvtt-playlist-import/releases/download/14.0.1/module.zip",
-  "readme": "https://github.com/p4535992/foundryvtt-playlist-import/blob/master/README.md",
-  "changelog": "https://github.com/p4535992/foundryvtt-playlist-import/blob/master/changelog.md",
+  "readme": "https://github.com/p4535992/foundryvtt-playlist-import/blob/main/README.md",
+  "changelog": "https://github.com/p4535992/foundryvtt-playlist-import/blob/main/changelog.md",
   "bugs": "https://github.com/p4535992/foundryvtt-playlist-import/issues",
   "relationships": {
     "systems": [],

@@ -122,7 +122,7 @@ class PlaylistImporterInitializer {
 
           // We take the list of dropped files
           var droppedFiles = evt.dataTransfer.files;
-          if (droppedFiles.length == 0 && droppedFiles == undefined) {
+          if (!droppedFiles || droppedFiles.length == 0) {
             return;
           }
 
@@ -155,21 +155,25 @@ class PlaylistImporterInitializer {
           }
 
           // PLAYLIST
+          // Foundry VTT v14: the playlist entry is the closest ancestor carrying data-entry-id
+          const playlistEntry = dropTarget.closest?.("[data-entry-id]");
+          const droppedPlaylist = playlistEntry ? game.playlists.get(playlistEntry.dataset.entryId) : undefined;
+          const droppedPlaylistName = droppedPlaylist?.name;
           if (className === "entry-name playlist-name ellipsis") {
             targetType = playlistString;
-            targettedPlaylistName = game.playlists.get(dropTarget.offsetParent.dataset.entryId).name;
+            targettedPlaylistName = droppedPlaylistName;
           }
           if (className === "playlist-header") {
             targetType = playlistString;
-            targettedPlaylistName = game.playlists.get(dropTarget.offsetParent.dataset.entryId).name;
+            targettedPlaylistName = droppedPlaylistName;
           }
           if (className === "ellipsis" && nodeName === "LABEL") {
             targetType = playlistString;
-            targettedPlaylistName = game.playlists.get(dropTarget.offsetParent.dataset.entryId).name;
+            targettedPlaylistName = droppedPlaylistName;
           }
           if (className === "playlist-sounds plain") {
             targetType = playlistString;
-            targettedPlaylistName = game.playlists.get(dropTarget.offsetParent.dataset.entryId).name;
+            targettedPlaylistName = droppedPlaylistName;
           }
 
           // PLAIN
@@ -233,9 +237,10 @@ class PlaylistImporterInitializer {
   }
 
   static hookDeletePlaylistSound() {
-    Hooks.on("deletePlaylistSound", (playlist, data, flags, id) => {
-      const playlistName = playlist.name;
-      const soundName = data.path;
+    // Foundry VTT v14: the hook receives the PlaylistSound document, the operation options and the user id
+    Hooks.on("deletePlaylistSound", (playlistSound, options, userId) => {
+      const playlistName = playlistSound.parent?.name;
+      const soundName = playlistSound.path;
       PlaylistImporterInitializer._removeSound(playlistName, [soundName]);
     });
   }
@@ -337,7 +342,8 @@ class PlaylistImporter {
   static _getRandomColor() {
     let result = "#";
     const hexNumbers = "0123456789abcdef";
-    const hexLength = hexNumbers.length + 1; // for range [0, 17[ for random;
+    // Foundry VTT v14 validates folder colors with /^#[0-9A-Fa-f]{6}$/, so only real hex digits are allowed
+    const hexLength = hexNumbers.length;
     for (let i = 0; i < 6; i++) {
       result += hexNumbers.charAt(Math.floor(Math.random() * hexLength));
     }
@@ -465,8 +471,8 @@ class PlaylistImporter {
           info(`Create playlist '${playlistName}'`);
           let playlistCreated = await Playlist.create({
             name: playlistName,
-            permission: {
-              default: 0,
+            ownership: {
+              default: CONST.DOCUMENT_OWNERSHIP_LEVELS.NONE,
             },
             flags: {},
             sounds: [],
@@ -1012,7 +1018,7 @@ class PlaylistImporter {
         var soundName = PlaylistImporter._convertToUserFriendly(PlaylistImporter._getBaseName(soundFile));
 
         ////// Check if the sound already exist in the playlist and enableduplicate setting
-        if (dupCheck == true && pl.collections.sounds.getName(soundName) != undefined) {
+        if (dupCheck == true && pl.sounds.getName(soundName) != undefined) {
           debug(`Audio ${soundName} already exist in the playlist ${pl.name}, we skip this it`);
         } else {
           await pl.createEmbeddedDocuments(
@@ -1075,10 +1081,10 @@ class PlaylistImporter {
           }
         }
 
-        $("#finished_playlists").html(++finishedDirs);
+        debug(`Finished directories: ${++finishedDirs}`);
 
         debug(`Operation Completed. Thank you!`);
-        $("#total_playlists").html(this._blackList.length);
+        debug(`Total playlists: ${this._blackList.length}`);
         this._playlistCompletePrompt();
       } finally {
         this._blackList = [];
@@ -1184,7 +1190,8 @@ class PlaylistImporter {
       targettedImportPlaylist = pl;
     } else if (targetType === "FOLDER") {
       //// we create a playlist in the folder and put the audios files in it
-      var targettedFolderId = game.folders.getName(targettedFolderName).id;
+      var targettedFolder = game.folders.getName(targettedFolderName);
+      var targettedFolderId = targettedFolder?.id;
       targettedPlaylistName = "Dropped_Audios";
       var pl = await Playlist.create({
         name: targettedPlaylistName,
@@ -1205,6 +1212,11 @@ class PlaylistImporter {
       debug(`Audio Files drag and drop imported in playlist ${targettedPlaylistName}`);
     }
 
+    if (!targettedImportPlaylist) {
+      warn(`Cannot resolve the target playlist for the dropped audio files, import aborted.`, true);
+      return;
+    }
+
     // UPLOAD PART
     var sounds = [];
     for (const audioFile of audioFiles) {
@@ -1219,7 +1231,7 @@ class PlaylistImporter {
       debug(`Audio file : ${soundName} was drop uploaded to foundryVTT server path : ${source + "/" + rootDir}`);
       sounds.push({ name: soundName, path: response.path, repeat: shouldRepeat, volume: logVolume });
     }
-    targettedImportPlaylist.createEmbeddedDocuments("PlaylistSound", sounds);
+    await targettedImportPlaylist.createEmbeddedDocuments("PlaylistSound", sounds);
   }
 }
 

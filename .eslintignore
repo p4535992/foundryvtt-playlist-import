@@ -9,7 +9,7 @@ jsconfig.json
 dist/
 docs/
 external/
-src/languages/
+src/lang/
 src/assets/
 src/lang/
 src/scripts/
