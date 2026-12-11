@@ -32,8 +32,6 @@ This is a module that enables drag and drop functionality for sound files too.
 
 ![img](wiki/imgs/ensemble.gif)
 
-## NOTE: This module is **under maintenance**, I have no plans to update or add features. However, I will try to fix any bugs as possible. Any contribution is welcome.
-
 ## Installation
 
 It's always better and easier to install modules through in in app browser.
