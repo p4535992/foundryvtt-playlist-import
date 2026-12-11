@@ -31,9 +31,14 @@ class PlaylistImporterInitializer {
         const oldClassList = mutation.oldValue?.split(" ") || [];
         const multipleSelectClass = "multiple-select";
 
-        // Check if "multiple-select" is present
-        isMultipleSelectClassPresent =
-          !oldClassList.includes(multipleSelectClass) && newClassList.contains(multipleSelectClass);
+        // A class change that does not involve the marker belongs to another feature
+        if (!oldClassList.includes(multipleSelectClass) && !newClassList.contains(multipleSelectClass)) {
+          continue;
+        }
+
+        // The marker can be added to the application root or to any descendant, so the whole
+        // document is inspected instead of the mutated element only
+        isMultipleSelectClassPresent = !!document.querySelector(`.${multipleSelectClass}`);
       }
     }
   }
@@ -53,6 +58,7 @@ class PlaylistImporterInitializer {
           attributes: true, // Watch for attribute changes
           attributeFilter: ["class"], // Only watch the "class" attribute
           attributeOldValue: true, // Include the old value of the attribute
+          subtree: true, // The marker can be added to the root or to any descendant
         };
         this.multipleSelectClassObserver.observe(html, observerOptions);
       }
@@ -93,26 +99,32 @@ class PlaylistImporterInitializer {
       }
 
       // ADD DROP INTERACTION TO PLAYLISTS TAB
-      var directoriesList = html.getElementsByClassName("directory-list plain")[0];
-      if (
-        directoriesList == undefined ||
-        directoriesList.className.search(`${CONSTANTS.MODULE_NAME}DirectoryList`) == -1
-      ) {
-        directoriesList.className += ` ${CONSTANTS.MODULE_NAME}DirectoryList`;
-        console.log(directoriesList);
-        directoriesList.addEventListener("drop", (evt) => {
+      // The listeners are bound to the whole playlist directory once per rendered element, so a
+      // drop anywhere in the tab reaches the module and a miss falls back to the plain behaviour
+      if (html.dataset.playlistImportDropZone !== "true") {
+        html.dataset.playlistImportDropZone = "true";
+        var directoriesList = html.getElementsByClassName("directory-list plain")[0];
+        if (directoriesList) {
+          directoriesList.className += ` ${CONSTANTS.MODULE_NAME}DirectoryList`;
+        }
+        html.addEventListener("dragover", (evt) => {
+          // Only a drag carrying files is a playlist import, the Foundry document drag and drop
+          // keeps its own default handling
+          if (evt.dataTransfer?.types?.includes("Files")) {
+            evt.preventDefault();
+          }
+        });
+        html.addEventListener("drop", (evt) => {
           // Multiple Selection Document Patch to disable Drop event on playlist part when Multiple selection is enable
           if (isMultipleSelectClassPresent == true) {
             debug(`MULTIPLE SELECTION IS ENABLE : ${isMultipleSelectClassPresent}, So we stop DROP Event`);
-            debug;
             return;
           }
 
           debug("DROP EVENT on playlist tab directories list part");
-          console.log(evt);
 
           // We take the list of dropped files
-          var droppedFiles = evt.dataTransfer.files;
+          var droppedFiles = evt.dataTransfer?.files;
           if (!droppedFiles || droppedFiles.length == 0) {
             return;
           }
@@ -120,60 +132,28 @@ class PlaylistImporterInitializer {
           // We take the drop target to know where to put the files
           var dropTarget = evt.target;
           //// we must choose an adapted behaviours depending of the drop target (if the file is drop on a playlist, a folder, on the plain)
-          // var targetType =
-          var targetType = null;
+          var targetType;
           var targettedFolderName = null;
           var targettedPlaylistName = null;
-          console.log(dropTarget);
-          console.log(dropTarget.className);
-          console.log(dropTarget.nodeName);
-
-          var className = dropTarget.className;
-          var nodeName = dropTarget.nodeName;
 
           var folderString = "FOLDER";
           var playlistString = "PLAYLIST";
           var plainString = "PLAIN";
 
-          // FOLDER
-          if (className === "folder-name ellipsis") {
+          // Foundry VTT v14: the drop can land on any descendant of a row, so the row is resolved
+          // from the closest ancestor carrying the document id instead of its class names. The
+          // playlist is checked first because a playlist row lives inside its folder row.
+          const playlistRow = dropTarget.closest?.("[data-entry-id]");
+          const folderRow = dropTarget.closest?.("[data-folder-id]");
+
+          if (playlistRow) {
+            targetType = playlistString;
+            targettedPlaylistName = game.playlists.get(playlistRow.dataset.entryId)?.name ?? null;
+          } else if (folderRow) {
             targetType = folderString;
-            targettedFolderName = dropTarget.innerText;
-          }
-          if (className === "folder-header") {
-            targetType = folderString;
-            targettedFolderName = dropTarget.outerText;
-          }
-
-          // PLAYLIST
-          // Foundry VTT v14: the playlist entry is the closest ancestor carrying data-entry-id
-          const playlistEntry = dropTarget.closest?.("[data-entry-id]");
-          const droppedPlaylist = playlistEntry ? game.playlists.get(playlistEntry.dataset.entryId) : undefined;
-          const droppedPlaylistName = droppedPlaylist?.name;
-          if (className === "entry-name playlist-name ellipsis") {
-            targetType = playlistString;
-            targettedPlaylistName = droppedPlaylistName;
-          }
-          if (className === "playlist-header") {
-            targetType = playlistString;
-            targettedPlaylistName = droppedPlaylistName;
-          }
-          if (className === "ellipsis" && nodeName === "LABEL") {
-            targetType = playlistString;
-            targettedPlaylistName = droppedPlaylistName;
-          }
-          if (className === "playlist-sounds plain") {
-            targetType = playlistString;
-            targettedPlaylistName = droppedPlaylistName;
-          }
-
-          // PLAIN
-          if (className === "directory-list plain playlist_importDirectoryList") {
-            targetType = plainString;
-          }
-
-          // Failsafe, if the type is not found, we consider it a drop on the plain
-          if (targetType == null) {
+            targettedFolderName = game.folders.get(folderRow.dataset.folderId)?.name ?? null;
+          } else {
+            // Failsafe, a drop on the plain or outside every row creates a new playlist
             targetType = plainString;
           }
           debug(
@@ -323,7 +303,10 @@ class PlaylistImporter {
    * @returns true if the extension of the file is an audio one (one of the regex), else false
    */
   static _validateAudioExtension(fileExt) {
-    return !!fileExt.match(/(aac|flac|m4a|mid|mp3|ogg|opus|wav|webm)+/g);
+    // Foundry VTT v14 exposes CONST.AUDIO_FILE_EXTENSIONS as aac, flac, m4a, mid, mp3, ogg,
+    // opus, wav and webm: the extension must match exactly and case insensitively, so that
+    // "Track.MP3" is accepted while "fake.mp3x" is rejected
+    return /^(aac|flac|m4a|mid|mp3|ogg|opus|wav|webm)$/i.test(String(fileExt ?? ""));
   }
 
   /**
