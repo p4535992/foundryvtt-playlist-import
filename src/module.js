@@ -92,8 +92,12 @@ class PlaylistImporterInitializer {
         deleteAllButton.style = "width: 100%; height:auto";
         if (game.user?.isGM || game.user?.can("SETTINGS_MODIFY")) {
           html.getElementsByClassName("directory-footer")[0].append(deleteAllButton);
-          deleteAllButton.addEventListener("click", function (event) {
-            PLIMP.playlistImporter._deleteAllPlaylistsAndFolders();
+          deleteAllButton.addEventListener("click", async function (event) {
+            try {
+              await PLIMP.playlistImporter._deleteAllPlaylistsAndFolders();
+            } catch (err) {
+              warn(`Cannot delete the imported playlists and folders : ${err?.message ?? err}`, true);
+            }
           });
         }
       }
@@ -767,27 +771,40 @@ class PlaylistImporter {
     return [countFolders, countPlaylists, countAudioFiles];
   }
 
-  _deleteAllPlaylistsAndFolders() {
+  /**
+   * @name _deleteAllPlaylistsAndFolders
+   * @async
+   * @description Delete every folder and playlist tagged by the module and wait for the deletions,
+   * so a new import starts on a clean world. A folder is deleted together with its sub folders,
+   * because Foundry reparents them to the parent folder when the option is missing and the leftovers
+   * would duplicate the folders created by the new import. The contained documents are not deleted
+   * with the folder: the playlists tagged by the module are removed by the loop below, and a playlist
+   * the user created inside an imported folder survives the re-import.
+   * @returns {Promise<void>}
+   */
+  async _deleteAllPlaylistsAndFolders() {
     // DELETE MODULE TAGGED FOLDERS
-    const allFolders = game.folders?.contents;
+    const allFolders = game.folders?.contents ?? [];
     const playlistFolders = allFolders.filter((folder) => folder.type === "Playlist");
     const taggedPlaylistFolders = playlistFolders.filter(
       (playlistFolder) => playlistFolder.getFlag(CONSTANTS.MODULE_NAME, "isPlaylistImported") == true,
     );
     debug("_____ START DELETE ALL TAGGED FOLDERS _____");
     for (const folder of taggedPlaylistFolders) {
+      // A tagged folder already removed by the cascade of a tagged parent must not be deleted again
+      if (!game.folders.has(folder.id)) continue;
       debug("DELETING FOLDER : ", folder);
-      folder.delete();
+      await folder.delete({ deleteSubfolders: true });
     }
 
     // DELETE MODULE TAGGED PLAYLISTS
-    const playlists = game.playlists?.contents;
+    const playlists = game.playlists?.contents ?? [];
     debug("_____ START DELETE ALL TAGGED PLAYLISTS _____");
     for (const playlist of playlists) {
       const playlistHasFlag = playlist.getFlag(CONSTANTS.MODULE_NAME, "isPlaylistImported");
-      if (playlistHasFlag && playlistHasFlag == true) {
+      if (playlistHasFlag && playlistHasFlag == true && game.playlists.has(playlist.id)) {
         debug("DELETING PLAYLIST : ", playlist);
-        playlist.delete();
+        await playlist.delete();
       }
     }
   }
@@ -845,7 +862,7 @@ class PlaylistImporter {
       ],
       default: "cancel",
       // Buttons result processing
-      submit: (result) => {
+      submit: async (result) => {
         if (result === "import") {
           // If shouldDeletePlaylist Setting is set, we delete all before re-importing
           debug(
@@ -853,7 +870,9 @@ class PlaylistImporter {
           );
           if (game.settings.get(CONSTANTS.MODULE_NAME, "shouldDeletePlaylist") == true) {
             debug("Delete All before re-importing");
-            this._deleteAllPlaylistsAndFolders();
+            // The import must start on the cleaned world, otherwise the new folders are created
+            // while the old ones are still there and the same folder name appears twice
+            await this._deleteAllPlaylistsAndFolders();
           }
 
           info("Starting Import");

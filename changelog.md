@@ -6,6 +6,10 @@ Notable changes to the Playlist Importer module are recorded here. Entries follo
 
 ## [Unreleased]
 
+### Fixed
+
+- Await the deletion of the imported folders and playlists before a re-import with `shouldDeletePlaylist`, and delete the sub folders together with their parent instead of reparenting them, so the new import starts on a clean world and the same folder name no longer appears twice.
+
 ## [14.0.2] - 2026-12-11
 
 ### Added
