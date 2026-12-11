@@ -1,71 +1,147 @@
-### 14.0.1
+# Changelog
 
-- Some bug fixes https://github.com/p4535992/foundryvtt-playlist-import/pull/28
+Notable changes to the Playlist Importer module are recorded here. Entries follow
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-### 14.0.0
+## [Unreleased]
 
-- Update manifest.json
+## [14.0.2] - 2026-12-11
 
-### 13.0.5
+### Added
 
-- feature and Bug fix: https://github.com/p4535992/foundryvtt-playlist-import/pull/24
+- Add the module build toolchain: `build/` scripts, Vite 8 bundle, ESLint flat configuration, TypeScript declaration checks and TypeDoc reference generation.
+- Add the identity contract in `src/scripts/constants.js`, validated against `src/module.json` and `package.json`.
 
-### 13.0.4
+### Changed
 
-- Feature: Remake Import feature for full Architecture import (with FoundryVTT Folders) ty to @St4rwolf13 for the PR https://github.com/p4535992/foundryvtt-playlist-import/pull/22
-- Bug fix: https://github.com/p4535992/foundryvtt-playlist-import/issues/14  ty to @St4rwolf13 for the PR https://github.com/p4535992/foundryvtt-playlist-import/pull/22
+- Align the manifest with the documented contract: string compatibility versions, `license`, `packs`, `packFolders`, `persistentStorage`, `library` and `styles` entries.
+- Point `manifest` to the stable latest release and `changelog` to `CHANGELOG.md`.
+- Keep the historical `PLAYLIST_IMPORT` translation namespace and the flat language keys.
 
-### 13.0.2-3 (BETA)
+### Removed
 
-- Bug fix: https://github.com/p4535992/foundryvtt-playlist-import/issues/18 ty to @St4rwolf13 for the PR https://github.com/p4535992/foundryvtt-playlist-import/pull/23
-- Feature: ty to  @St4rwolf13 for the PR https://github.com/p4535992/foundryvtt-playlist-import/pull/21
-- Feature: ty to MountainCat1 for the PR https://github.com/p4535992/foundryvtt-playlist-import/pull/19
+- Remove the unused `lib-wrapper` and `socketlib` requirements and the unused `socket` declaration.
+- Remove the unused Font Awesome import and the unused Svelte, TyphonJS, jQuery, Moment and PIXI dependencies.
+- Remove the legacy `utils/` build helpers, `vite.config.mjs`, `.eslintrc.json`, `.eslintignore` and `tsconfig.json`.
 
-### 13.0.1
+### Fixed
 
-- Bug fix https://github.com/p4535992/foundryvtt-playlist-import/issues/12 ty to @cstby and @St4rwolf13 for the PR https://github.com/p4535992/foundryvtt-playlist-import/pull/17
+- Correct the drag and drop defects on Foundry VTT 14: no empty folder for a drop without audio files, no duplicated folder path for a module folder, and duplicate checking honoured during a drop.
 
-### 13.0.0
+## [14.0.1]
 
-- Upgrade for fvtt13, and replace some code form jquery to vanilla javascript ty very much to @St4rwolf13 and is PR https://github.com/p4535992/foundryvtt-playlist-import/pull/16
+### Fixed
 
-### 1.9.0
+- Bug fixes, see https://github.com/p4535992/foundryvtt-playlist-import/pull/28
 
-- Upgrade for fvtt11
+## [14.0.0]
 
-### 1.8.6
+### Changed
 
-- Bug fix: https://github.com/p4535992/foundryvtt-playlist-import/issues/6
+- Update the module manifest.
 
-### 1.8.4-5
+## [13.0.5]
 
-- Add drag and dorp support
-- Add more audio file support
+### Added
 
-### 1.8.3
+- Feature, see https://github.com/p4535992/foundryvtt-playlist-import/pull/24
 
-- Updated languages
+### Fixed
 
-### 1.8.1-2
+- Bug fix, see https://github.com/p4535992/foundryvtt-playlist-import/pull/24
 
-- Upgrade to fvtt10
+## [13.0.4]
 
-### 1.7.5
+### Added
 
-- Some clean up and better design pattern
+- Remake the import feature for a full architecture import with Foundry VTT folders, thanks to @St4rwolf13, see https://github.com/p4535992/foundryvtt-playlist-import/pull/22
 
-### 1.7.4
+### Fixed
 
-- Some clean up, and bug fix a typo
+- Bug fix, see https://github.com/p4535992/foundryvtt-playlist-import/issues/14 and https://github.com/p4535992/foundryvtt-playlist-import/pull/22
 
-### 1.7.3
+## [13.0.2-3 (BETA)]
 
-- A bunchof bug fixing
-- Add button for delete all the playlist imported
-- Add setting `Delete playlist before import`
-- Add setting `Maintain original folder name`
-- Add setting `Override playlist`
+### Added
 
-### 1.7.2
+- Feature, thanks to @St4rwolf13, see https://github.com/p4535992/foundryvtt-playlist-import/pull/21
+- Feature, thanks to MountainCat1, see https://github.com/p4535992/foundryvtt-playlist-import/pull/19
 
-- Forked release
+### Fixed
+
+- Bug fix, see https://github.com/p4535992/foundryvtt-playlist-import/issues/18 and https://github.com/p4535992/foundryvtt-playlist-import/pull/23
+
+## [13.0.1]
+
+### Fixed
+
+- Bug fix, see https://github.com/p4535992/foundryvtt-playlist-import/issues/12 and https://github.com/p4535992/foundryvtt-playlist-import/pull/17
+
+## [13.0.0]
+
+### Changed
+
+- Upgrade for Foundry VTT 13 and replace part of the jQuery code with vanilla JavaScript, thanks to @St4rwolf13 and @cstby, see https://github.com/p4535992/foundryvtt-playlist-import/pull/16
+
+## [1.9.0]
+
+### Changed
+
+- Upgrade for Foundry VTT 11.
+
+## [1.8.6]
+
+### Fixed
+
+- Bug fix, see https://github.com/p4535992/foundryvtt-playlist-import/issues/6
+
+## [1.8.4-5]
+
+### Added
+
+- Add drag and drop support.
+- Add more audio file support.
+
+## [1.8.3]
+
+### Changed
+
+- Updated languages.
+
+## [1.8.1-2]
+
+### Changed
+
+- Upgrade to Foundry VTT 10.
+
+## [1.7.5]
+
+### Changed
+
+- Some clean up and better design pattern.
+
+## [1.7.4]
+
+### Fixed
+
+- Some clean up, and bug fix a typo.
+
+## [1.7.3]
+
+### Added
+
+- Add a button for deleting all the imported playlists.
+- Add the setting `Delete playlist before import`.
+- Add the setting `Maintain original folder name`.
+- Add the setting `Override playlist`.
+
+### Fixed
+
+- A bunch of bug fixing.
+
+## [1.7.2]
+
+### Added
+
+- Forked release.

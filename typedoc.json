@@ -1,0 +1,15 @@
+{
+  "entryPoints": ["src", "build", "vite.config.js", "eslint.config.js", "tests/*.test.js"],
+  "entryPointStrategy": "expand",
+  "tsconfig": "jsconfig.json",
+  "out": ".generated/reference",
+  "name": "Playlist Importer developer reference",
+  "readme": "wiki/api.md",
+  "githubPages": false,
+  "treatWarningsAsErrors": true,
+  "disableSources": true,
+  "validation": {
+    "notDocumented": false
+  },
+  "requiredToBeDocumented": []
+}

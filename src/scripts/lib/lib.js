@@ -222,7 +222,6 @@ export async function playlistDirectoryPrototypeOnDropHandler(wrapped, ...args) 
     const playlistName = event.target?.innerText?.trim() ?? "";
     let playlist = game.playlists.contents.find((playlist) => playlist.name === playlistName);
     if (playlist) {
-      const originFolder = game.settings.get(CONSTANTS.MODULE_NAME, "source");
       const uploadFolderPath = game.settings.get(CONSTANTS.MODULE_NAME, "folderDir");
       const uploadFolderPath2 = playlist.getFlag(CONSTANTS.MODULE_NAME, "directoryPath") ?? uploadFolderPath;
       const uploadFolderPath3 = decodeURI(uploadFolderPath2);

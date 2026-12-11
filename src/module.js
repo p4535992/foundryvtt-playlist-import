@@ -1,16 +1,7 @@
+import "./styles/module.scss";
 import { registerSettings } from "./scripts/settings.js";
 import CONSTANTS from "./scripts/constants.js";
-import {
-  info,
-  debug,
-  warn,
-  error,
-  log,
-  playlistDirectoryPrototypeOnDropHandler,
-  createUploadFolderIfMissing,
-  debugListOfFilePicker,
-} from "./scripts/lib/lib.js";
-import { icon } from "@fortawesome/fontawesome-svg-core";
+import { info, debug, warn, error, createUploadFolderIfMissing, debugListOfFilePicker } from "./scripts/lib/lib.js";
 
 let PLIMP = {};
 let isMultipleSelectClassPresent = false;
@@ -397,7 +388,6 @@ class PlaylistImporter {
    */
 
   static _convertToUserFriendly(name) {
-    let words = [];
     const small = ["a", "an", "at", "and", "but", "by", "for", "if", "nor", "on", "of", "or", "so", "the", "to", "yet"];
     const regexReplace = new RegExp(game.settings?.get(CONSTANTS.MODULE_NAME, "customRegexDelete"));
     name = decodeURIComponent(name);
@@ -410,7 +400,7 @@ class PlaylistImporter {
       name = name.replace(/([a-z])([A-Z][a-z]*)([A-Z])?/, PlaylistImporter._convertCamelCase);
     }
 
-    words = name.replace(/\s+/g, " ").trim().split(" "); // remove extra spaces prior to trimming to remove .toUpperCase() error
+    let words = name.replace(/\s+/g, " ").trim().split(" "); // remove extra spaces prior to trimming to remove .toUpperCase() error
 
     for (let i = 0; i < words.length; i++) {
       if (i === 0 || i === words.length - 1 || !small.includes(words[i])) {
@@ -756,11 +746,6 @@ class PlaylistImporter {
     debugListOfFilePicker("Stack of File Picker object : ", stack);
     while (stack.length > 0) {
       var fp = stack.pop();
-
-      // GET PARENT FOLDER (if it exist)
-      var currentFoundryFolder = await game.folders.getName(fp.target);
-      var parentfolderId =
-        currentFoundryFolder != undefined && currentFoundryFolder.type === "Playlist" ? currentFoundryFolder.id : null;
 
       // FOLDERS CREATION AND TAGGING
       var dirs = fp.dirs;
@@ -1199,7 +1184,7 @@ class PlaylistImporter {
       var targettedFolder = game.folders.getName(targettedFolderName);
       var targettedFolderId = targettedFolder?.id;
       targettedPlaylistName = "Dropped_Audios";
-      var pl = await Playlist.create({
+      pl = await Playlist.create({
         name: targettedPlaylistName,
         folder: targettedFolderId,
         mode: shouldStream ? 0 : -1,

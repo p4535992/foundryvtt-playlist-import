@@ -1,47 +1,49 @@
 {
-    "printWidth": 120,
-    "tabWidth": 4,
-    "overrides": [
-        {
-            "files": ["*.scss", "*.css"],
-            "options": {
-                "requirePragma": false,
-                "parser": "scss"
-            }
-        },
-        {
-            "files": ["*.yml"],
-            "options": {
-                "tabWidth": 2
-            }
-        },
-        {
-            "files": ["*.json"],
-            "options": {
-                "tabWidth": 2
-            }
-        },
-        {
-            "files": ["*.js", "*.ts"],
-            "options": {
-                "tabWidth": 2
-            }
-        },
-        {
-            "files": "*.html",
-            "options": {
-                "requirePragma": false,
-                "parser": "html",
-                "htmlWhitespaceSensitivity": "ignore"
-            }
-        },
-        {
-            "files": "*.hbs",
-            "options": {
-                "requirePragma": false,
-                "parser": "angular",
-                "htmlWhitespaceSensitivity": "ignore"
-            }
-        }
-    ]
+  "printWidth": 120,
+  "tabWidth": 4,
+  "useTabs": false,
+  "endOfLine": "lf",
+  "overrides": [
+    {
+      "files": ["*.scss", "*.css"],
+      "options": {
+        "requirePragma": false,
+        "parser": "scss"
+      }
+    },
+    {
+      "files": ["*.yml", "*.yaml"],
+      "options": {
+        "tabWidth": 2
+      }
+    },
+    {
+      "files": ["*.json"],
+      "options": {
+        "tabWidth": 2
+      }
+    },
+    {
+      "files": ["*.js", "*.mjs", "*.cjs"],
+      "options": {
+        "tabWidth": 2
+      }
+    },
+    {
+      "files": "*.html",
+      "options": {
+        "requirePragma": false,
+        "parser": "html",
+        "htmlWhitespaceSensitivity": "ignore"
+      }
+    },
+    {
+      "files": "*.hbs",
+      "options": {
+        "requirePragma": false,
+        "parser": "angular",
+        "htmlWhitespaceSensitivity": "ignore"
+      }
+    }
+  ]
 }

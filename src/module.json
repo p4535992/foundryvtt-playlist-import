@@ -2,33 +2,22 @@
   "id": "playlist_import",
   "title": "Playlist Importer",
   "description": "Speeds up the process of importing your sounds",
-  "version": "14.0.1",
+  "version": "14.0.2",
   "authors": [
     {
       "name": "p4535992",
       "url": "https://github.com/p4535992",
-      "discord": "",
-      "twitter": "",
       "patreon": "p4535992",
-      "github": "p4535992",
-      "ko-fi": "",
-      "reddit": "",
-      "email": ""
+      "github": "p4535992"
     },
     {
       "name": "St4rwolf13",
       "url": "https://github.com/St4rwolf13",
-      "discord": "",
-      "twitter": "",
       "patreon": "St4rwolf13",
-      "github": "St4rwolf13",
-      "ko-fi": "",
-      "reddit": "",
-      "email": ""
+      "github": "St4rwolf13"
     }
   ],
-  "type": "module",
-  "socket": true,
+  "socket": false,
   "media": [
     {
       "type": "screenshot",
@@ -62,34 +51,25 @@
   ],
   "scripts": [],
   "esmodules": ["module.js"],
-  "styles": [],
+  "styles": ["styles/module.css"],
+  "packs": [],
+  "packFolders": [],
+  "persistentStorage": false,
+  "library": false,
   "compatibility": {
-    "minimum": 14,
-    "verified": 14,
-    "maximum": 14
+    "minimum": "14",
+    "verified": "14",
+    "maximum": "14"
   },
   "url": "https://github.com/p4535992/foundryvtt-playlist-import",
-  "manifest": "https://github.com/p4535992/foundryvtt-playlist-import/releases/download/14.0.1/module.json",
-  "download": "https://github.com/p4535992/foundryvtt-playlist-import/releases/download/14.0.1/module.zip",
+  "manifest": "https://github.com/p4535992/foundryvtt-playlist-import/releases/latest/download/module.json",
+  "download": "https://github.com/p4535992/foundryvtt-playlist-import/releases/download/14.0.2/module.zip",
+  "license": "https://github.com/p4535992/foundryvtt-playlist-import/blob/main/LICENSE",
   "readme": "https://github.com/p4535992/foundryvtt-playlist-import/blob/main/README.md",
-  "changelog": "https://github.com/p4535992/foundryvtt-playlist-import/blob/main/changelog.md",
+  "changelog": "https://github.com/p4535992/foundryvtt-playlist-import/blob/main/CHANGELOG.md",
   "bugs": "https://github.com/p4535992/foundryvtt-playlist-import/issues",
   "relationships": {
     "systems": [],
-    "requires": [
-      {
-        "id": "lib-wrapper",
-        "type": "module",
-        "manifest": "https://github.com/ruipin/fvtt-lib-wrapper/releases/latest/download/module.json",
-        "compatibility": {}
-      },
-      {
-        "id": "socketlib",
-        "type": "module",
-        "manifest": "https://raw.githubusercontent.com/manuelVo/foundryvtt-socketlib/develop/module.json",
-        "compatibility": {}
-      }
-    ],
-    "conflicts": []
+    "requires": []
   }
 }

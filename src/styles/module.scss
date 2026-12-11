@@ -1,0 +1,5 @@
+/* Styles scoped to the Playlist Importer module namespace. */
+.#{$module-id} {
+    /* The importer reuses Foundry dialogs; module-specific overrides belong here. */
+    --playlist-import-accent: var(--color-text-hyperlink, #4b8bbe);
+}

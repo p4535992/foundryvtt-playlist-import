@@ -1,10 +1,21 @@
 {
-    "compilerOptions": {
-        "checkJs": true,
-        "baseUrl": ".",
-        "typeRoots": [
-            "node_modules/@types",
-            "node_modules/@league-of-foundry-developers"
-        ]
-    }
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "allowJs": true,
+    "checkJs": false,
+    "resolveJsonModule": true,
+    "types": ["node"],
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "noEmit": false,
+    "strict": true,
+    "noEmitOnError": true,
+    "rootDir": ".",
+    "outDir": ".generated/types",
+    "skipLibCheck": true
+  },
+  "include": ["src/**/*.js", "build/**/*.js", "vite.config.js", "eslint.config.js", "tests/**/*.js"],
+  "exclude": ["node_modules", "dist", "artifacts", ".release-stage", ".generated", "tests/types/consumer.js"]
 }

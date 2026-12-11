@@ -1,5 +1,4 @@
-# Playlist importer 
-
+# Playlist importer
 
 ![GitHub issues](https://img.shields.io/github/issues-raw/p4535992/foundryvtt-playlist-import?style=for-the-badge)
 
@@ -37,10 +36,11 @@ This is a module that enables drag and drop functionality for sound files too.
 It's always better and easier to install modules through in in app browser.
 
 To install this module manually:
+
 1. Inside the Foundry "Configuration and Setup" screen, click "Add-on Modules"
 2. Click "Install Module"
 3. In the "Manifest URL" field, paste the following url:
-`https://raw.githubusercontent.com/p4535992/foundryvtt-playlist-import/main/src/module.json`
+   `https://raw.githubusercontent.com/p4535992/foundryvtt-playlist-import/main/src/module.json`
 4. Click 'Install' and wait for installation to complete
 5. Don't forget to enable the module in game using the "Manage Module" button
 
@@ -51,7 +51,7 @@ To install this module manually:
 ### Features
 
 1. Allows for quick importation of songs into FVTT
-2. Only adds songs that haven't been added already (can be disabled) . NOTE: This applies only for songs added by Playlist-importer 
+2. Only adds songs that haven't been added already (can be disabled) . NOTE: This applies only for songs added by Playlist-importer
 3. Delete imported playlist
 4. Build playlist by following the hiearchy of folder or one paylist fr every folder
 5. Just drop one or more audio files into you playlist directory. Ensemble uploads them and creates a playlist.
@@ -61,35 +61,37 @@ To install this module manually:
 Please read the following, as it may answer any questions as to unexpected behavior.
 
 NOTE:
-1. Currently only .mp3, .mp4, .ogg, .wav, .m4a and .flac files are imported. All other types are excluded. 
+
+1. Currently only .mp3, .mp4, .ogg, .wav, .m4a and .flac files are imported. All other types are excluded.
 1. Organization is force upon you! This means, that when you select your base directory in which to import, only folders within the base directory are checked, not the files. In otherwords, you must subdivide your music into folders inside the base directory.
 1. Songs added by playlist-importer will be excluded from being added again by the import function. This means, songs names should be unique! Make sure to avoid duplicate names across folders.
 1. Nested folders will result in unsuccessful importations. This will be addressed in future builds
-1. For general efficiency questions, refer to the "Efficiency" section below. 
+1. For general efficiency questions, refer to the "Efficiency" section below.
 1. Spaces in folder names should no longer cause issues. Please contact me if they cause trouble.
 
 ### Usage
 
-*Note*: The paths are vague, as you may have a different data path for your instance of FoundryVTT. If you have questions, feel free to message me.
+_Note_: The paths are vague, as you may have a different data path for your instance of FoundryVTT. If you have questions, feel free to message me.
+
 1. Download and install the mod, then enable it on Foundry.
-2. Inside of your "/FoundryVTT/Data/" folder, create a new folder called "music" (or any category you prefer). 
-3. Inside of your module settings, navigate to Playlist import and select the desire base directory (music in this example). 
+2. Inside of your "/FoundryVTT/Data/" folder, create a new folder called "music" (or any category you prefer).
+3. Inside of your module settings, navigate to Playlist import and select the desire base directory (music in this example).
     1. Note 1: If using S3, The Forge, or something similar be sure to select the proper source in the settings
     2. Note 2: If using S3 specifically, please name the bucket you are using within the "bucket" section of the playlist-importer settings. If you're not using S3, you can ignore this option.
-4. Inside of your "/FoundryVTT/Data/music" folder, you *must* create subfolders, perhaps with genres and types.
+4. Inside of your "/FoundryVTT/Data/music" folder, you _must_ create subfolders, perhaps with genres and types.
 5. Place your music files inside the corresponding folder names (Refer to structure below)
 6. Inside of FoundryVTT, select the playlist sidebar tab.
-7. Click "Playlist Import" to receive a conformation prompt. 
+7. Click "Playlist Import" to receive a conformation prompt.
 8. Select "Begin Import" to wait for imports to finish.
 9. A prompt will appear confirming task completion, confirm, and enjoy the music!
 
 ![Loading](wiki/imgs/loading.gif)
 
-### Example Structure 
+### Example Structure
 
 ```
     | /FoundryVTT/Data
-    | 
+    |
     |---> /music <----- This should be selected as the directory
     |     |
     |     |------> /battle_songs
@@ -108,13 +110,13 @@ NOTE:
     |     |        |
     |     |        |----> safety.mp3
     |     |        |----> just_kidding.mp4
-    
+
 ```
 
 ```
 // > BASE ARCHITECTURE <
-MUSIQUE 
-|-- 1.mp3 
+MUSIQUE
+|-- 1.mp3
 |-- 2.mp3
 |-- 3.mp3
 |-- FA
@@ -137,7 +139,7 @@ MUSIQUE
 - **Set default volume:** On a scale from 0.0 - 1.0",
 - **Set Fading Time:** Put a fading time to imported songs (in ms, default is 0)
 - **Song Duplicate Checker:** Checks during the importation process to see if duplicate songs exist, excluding them if true.",
-- **Reassign Regex:** Adjust the regex to delete unnecessary based on personal preference. This is used in the first pass to remove things like '-' '_' and leading numbers.",
+- **Reassign Regex:** Adjust the regex to delete unnecessary based on personal preference. This is used in the first pass to remove things like '-' '\_' and leading numbers.",
 - **Override playlist:** If enabled if a playlist with the same name is founded during the import it will be override",
 - **Delete playlist before import:** If enabled if a playlist has the flag of the 'playlist import module' it will be deleted before try the new import. This is useful for when you delete some folder on the disk and want to remove the old playlist on the game.",
 - **Maintain original folder name:** Instead using the hierarchy naming this setting will force to create a playlist with the name of the current folder so instead 'parent_child' will be 'child'"
@@ -145,7 +147,7 @@ MUSIQUE
 
 ### Attributions
 
-Thanks to Ariphaos for their help with creating a more user friendly naming convention when importing playlists! 
+Thanks to Ariphaos for their help with creating a more user friendly naming convention when importing playlists!
 
 Thanks to Sciguymjm for all the suggestions for improvements to the importer!
 Thanks to users JJBocanegra, Jlanatta, and JMMarchant, and mikkerlo for assisting in the development of Playlist Importer.
@@ -158,29 +160,31 @@ French: Thanks to Clement for providing the French translation.
 
 ### Efficiency
 
-Songs are added to a generalized hashtable that is checked each time a song is asked to be added. In this implementation, I use the name of the song as the key in which to add to the hashtable. This is the primary reason that unique song names should be used. When attempting to add a song, the hashtable is checked to see if an entry has already been added. Given the notion of hashtables, this should be constant time and at worse O(n) time (if identical song names are used) as it degrades to a list. 
+Songs are added to a generalized hashtable that is checked each time a song is asked to be added. In this implementation, I use the name of the song as the key in which to add to the hashtable. This is the primary reason that unique song names should be used. When attempting to add a song, the hashtable is checked to see if an entry has already been added. Given the notion of hashtables, this should be constant time and at worse O(n) time (if identical song names are used) as it degrades to a list.
 
-This leaves us with the remainder of the operations. Generally hand waiving the API call to add to the playlist as constant time, since it should be adding to the database of songs, we can assume that remaining operations are roughly O(N). 
+This leaves us with the remainder of the operations. Generally hand waiving the API call to add to the playlist as constant time, since it should be adding to the database of songs, we can assume that remaining operations are roughly O(N).
 
-As such here is the plotted time complexity graph for up to 525 songs added at a time. You can see an .html file generated by plotly in images, if you're interested. 
+As such here is the plotted time complexity graph for up to 525 songs added at a time. You can see an .html file generated by plotly in images, if you're interested.
 
 ![Time Complexity Graph](wiki/imgs/Plot.png)
 
-Note, because we've assumed that checking if a file exists  is constant time, the running time is still approx O(N) as the operation to add scales off the number of files.
+Note, because we've assumed that checking if a file exists is constant time, the running time is still approx O(N) as the operation to add scales off the number of files.
 
-Additionally, you times should be faster! To test this, file operations were run on an old HDD approx ~6 years old. This likely means that you should experience better times. 
+Additionally, you times should be faster! To test this, file operations were run on an old HDD approx ~6 years old. This likely means that you should experience better times.
 
 ### The new import method
 
 The new import method "neoBeginPlaylistImport" work like this :
+
 - first it get all the module settings in variables for later uses
 - Then it initialize a FILO (first in, last out) stack by adding the setted "Base music directory" first
 - then it start the main import loop, it pop an element (dad folder) from the stack and "work" on it
-  - It make the child folders of the dad folder, and put them in the stack as well for recursivity
-  - make the playlist for the dad folder (let call it dad playlist)
-  - import all audio files in the dad playlist
+    - It make the child folders of the dad folder, and put them in the stack as well for recursivity
+    - make the playlist for the dad folder (let call it dad playlist)
+    - import all audio files in the dad playlist
 
 It also do a lot of other work in the main loop such as :
+
 - tagging folders and playlists so we can delete only what the module imported
 - creating and updating the progress bar prompt
 - checking for duplicates, skipping empty folders, filtering to import only audio files, sanitize audio names...
@@ -188,13 +192,14 @@ It also do a lot of other work in the main loop such as :
 #### For the progress bar prompt
 
 Here some explain on how the progress bar work :
-all the creation is on the **"_playlistStatusPrompt"** method
-- first it count with the helper method **"_countTotalAudioFiles"** all folders, playlists and audio files in the directories structure
+all the creation is on the **"\_playlistStatusPrompt"** method
+
+- first it count with the helper method **"\_countTotalAudioFiles"** all folders, playlists and audio files in the directories structure
 - Then it create all DOM elements (the texts, the progress bar, a div that contain all)
 - Make the FoundryVTT Dialog that will be the popup/prompt
 - Finally return a big JS Object that contain all elements to update the progress bar in the prompt (the totals, the current values and the FoundryVtt Dialog object)
 
-And for updating this big object we use another method that we call in the import loop **"_incrementPlaylistStatusPromptProgressBar"**, we pass the big object **"_playlistStatusPrompt"** return to us and the increment we want to add to our counters and the method will update the values and the text of our progress Dialog/prompt.
+And for updating this big object we use another method that we call in the import loop **"\_incrementPlaylistStatusPromptProgressBar"**, we pass the big object **"\_playlistStatusPrompt"** return to us and the increment we want to add to our counters and the method will update the values and the text of our progress Dialog/prompt.
 
 ### Drag and Drop
 
@@ -208,20 +213,20 @@ a good explanation with image is explained here : [drag and drop issue](https://
 for **PLAIN** :
 
 - If you drag and drop audio files into The "Plain" of the foundryVTT audio tab
-  - It will create a new "Dropped_Audios" playlist and import the files into it (quite simple)
-  - it will upload the audio files into the configured folder set in the module settings
+    - It will create a new "Dropped_Audios" playlist and import the files into it (quite simple)
+    - it will upload the audio files into the configured folder set in the module settings
 
 for **FOLDER** :
 
 - If you drop the audio files on a folder
-  - It will create again a new "Dropped_Audios" playlist in this specific folder and import the audio files in this created playlist
-  - it will also create the directory into the foundryVTT server system and upload the audio files inside for better management
+    - It will create again a new "Dropped_Audios" playlist in this specific folder and import the audio files in this created playlist
+    - it will also create the directory into the foundryVTT server system and upload the audio files inside for better management
 
 for **PLAYLIST** :
 
 - If you drag the audio files and drop them on a already existing playlist
-  - It will import the audio files into this specific playlist
-  - it will upload the audio files into the configured folder set in the module settings
+    - It will import the audio files into this specific playlist
+    - it will upload the audio files into the configured folder set in the module settings
 
 for all the targets :
 
@@ -262,13 +267,14 @@ we pass :
 
 and now on the `_DropImportAudioFiles` method, we use same brick of code to adapt our behaviours based on the `targetType`, based of what said before on the drag and drop part of the document, we take a lot of infos and variables from the settings, then we create some folder or playlist, create a directory on the system for the folder part, and at last we can launch the upload of the audio files and then Import them once on the server.
 
-
 ## Known issue
 
 # API
 
-
 # Build
+
+The module uses the build toolchain of [foundryvtt-module-template](https://github.com/p4535992/foundryvtt-module-template).
+See [Development](wiki/development.md) for the complete command reference.
 
 ## Install all packages
 
@@ -278,48 +284,54 @@ npm install
 
 ### dev
 
-`dev` will let you develop you own code with hot reloading on the browser
+`dev` builds a development bundle with source maps.
 
 ```bash
 npm run dev
 ```
 
-## npm build scripts
-
 ### build
 
-`build` will build and set up a symlink between `dist` and your `dataPath`.
+`build` creates the installable distribution in `dist/playlist_import`.
 
 ```bash
 npm run build
 ```
 
-### build-watch
+### watch
 
-`build-watch` will build and watch for changes, rebuilding automatically.
-
-```bash
-npm run build-watch
-```
-
-### prettier-format
-
-`prettier-format` launch the prettier plugin based on the configuration [here](./.prettierrc)
+`watch` rebuilds the bundle when a source file changes.
 
 ```bash
-npm run-script prettier-format
+npm run watch
 ```
 
-## [Changelog](./changelog.md)
+### check
+
+`check` runs the lint, formatting, type declaration, documentation, test, build and
+distribution verification steps.
+
+```bash
+npm run check
+```
+
+### format
+
+`format` applies Prettier using the configuration in [.prettierrc.json](./.prettierrc.json).
+
+```bash
+npm run format
+```
+
+## [Changelog](./CHANGELOG.md)
 
 ## Issues
 
-Any issues, bugs, or feature requests are always welcome to be reported directly to the [Issue Tracker](https://github.com/p4535992/foundryvtt-playlist-import/issues ), or using the [Bug Reporter Module](https://foundryvtt.com/packages/bug-reporter/).
+Any issues, bugs, or feature requests are always welcome to be reported directly to the [Issue Tracker](https://github.com/p4535992/foundryvtt-playlist-import/issues), or using the [Bug Reporter Module](https://foundryvtt.com/packages/bug-reporter/).
 
 ## License
 
 - **Project license.** [GNU General Public License, version 3](LICENSE).
-- **Required libWrapper module.** The manifest requires the separately installed [libWrapper module](https://github.com/ruipin/fvtt-lib-wrapper), licensed under the [GNU Lesser General Public License, version 3](https://github.com/ruipin/fvtt-lib-wrapper/blob/master/LICENSE).
 - **Foundry Virtual Tabletop.** The platform’s [End User License Agreement](https://foundryvtt.com/article/license/) includes the Limited License for Package Development.
 
 See **[Third-party notices](THIRD_PARTY_NOTICES.md)** for the upstream license references.
@@ -328,12 +340,10 @@ See **[Third-party notices](THIRD_PARTY_NOTICES.md)** for the upstream license r
 
 ## Acknowledgements
 
-Bootstrapped with League of Extraordinary FoundryVTT Developers  [foundry-vtt-types](https://github.com/League-of-Foundry-Developers/foundry-vtt-types).
+Bootstrapped with League of Extraordinary FoundryVTT Developers [foundry-vtt-types](https://github.com/League-of-Foundry-Developers/foundry-vtt-types).
 
 ## Credit
 
 Thanks to anyone who helps me with this code! I appreciate the user community's feedback on this project!
 
 - Ty to [janckoch](https://github.com/janckoch) for the module [Ensemble](https://github.com/janckoch/Ensemble)
-
-

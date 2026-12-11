@@ -1,9 +1,22 @@
-/dist
-/package-lock.json
-/.pnp.js
-/.yarn/
-/.vscode/
-/.idea
-.vite-cache/**
-**/*.md
-/src/packs
+# Generated files and local configuration.
+node_modules/
+.generated/
+package-lock.json
+dist/
+artifacts/
+.release-stage/
+.vite-cache/
+coverage/
+.test-tmp/
+foundryconfig.json
+.env
+.env.*
+.vscode/
+.idea/
+
+# Preserve the attributed third-party shim's layout during upstream comparison.
+src/scripts/lib/libwrapper-shim.js
+
+# Keep the shared issue templates in their source format.
+.github/ISSUE_TEMPLATE/bug_report.md
+.github/ISSUE_TEMPLATE/feature_request.md
