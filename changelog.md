@@ -32,6 +32,7 @@ Notable changes to the Playlist Importer module are recorded here. Entries follo
 - Resolve the drop target from the closest playlist or folder row instead of its class names, so a drop on any part of a row reaches the intended playlist or folder.
 - Watch the multiple selection marker on the whole playlist directory and recompute it globally, so the guard also works when the marker is added to a descendant.
 - Accept file drops anywhere in the playlist directory tab with the plain behaviour as fallback, and leave the Foundry document drag and drop untouched.
+- Report an unreachable storage or folder with a notification instead of an unhandled promise rejection, so a misconfigured s3 bucket or a missing directory is explained to the user.
 
 ## [14.0.1]
 

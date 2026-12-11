@@ -880,6 +880,27 @@ class PlaylistImporter {
   }
 
   /**
+   * @name _isSourceReachable
+   * @async
+   * @description Check that the configured storage and folder can be read before an import starts.
+   * Foundry raises an error when the storage is not registered (an s3 bucket without an s3
+   * configuration for example) or when the folder does not exist, and without this guard the
+   * rejection stays unhandled and the user gets no explanation.
+   * @param {string} source
+   * @param {string} path
+   * @returns {Promise<boolean>} true when the folder can be browsed
+   */
+  static async _isSourceReachable(source, path) {
+    try {
+      await foundry.applications.apps.FilePicker.implementation.browse(source, path);
+      return true;
+    } catch (err) {
+      warn(`Cannot read the folder "${path}" from the "${source}" storage : ${err?.message ?? err}`, true);
+      return false;
+    }
+  }
+
+  /**
    * @name neoBeginPlaylistImport
    * @async
    * @description New Playlist import method for FOLDERS and PLAYLISTS creation
@@ -887,6 +908,10 @@ class PlaylistImporter {
    * @param {string} path
    */
   async neoBeginPlaylistImport(source, path) {
+    if (!(await PlaylistImporter._isSourceReachable(source, path))) {
+      return;
+    }
+
     // Init the progress prompt that contain the progress bar during import
     // This object will be update with the _incrementPlaylistStatusPromptProgressBar method at important steps
     var progressPromptObject = await this._playlistStatusPrompt();
@@ -1010,6 +1035,10 @@ class PlaylistImporter {
    * @param {string} path
    */
   async beginPlaylistImport(source, path) {
+    if (!(await PlaylistImporter._isSourceReachable(source, path))) {
+      return;
+    }
+
     const shouldDeletePlaylist = game.settings.get(CONSTANTS.MODULE_NAME, "shouldDeletePlaylist");
     if (shouldDeletePlaylist) {
       const playlists = game.playlists?.contents;
@@ -1027,37 +1056,42 @@ class PlaylistImporter {
       options["bucket"] = game.settings.get(CONSTANTS.MODULE_NAME, "bucket");
     }
 
-    foundry.applications.apps.FilePicker.implementation.browse(source, path, options).then(async (resp) => {
-      try {
-        const localDirs = resp.dirs || [];
-        let finishedDirs = 0;
-        // $('#total_playlists').html((localDirs.length));
-        const dirName = resp.target;
-        const playlistName = PlaylistImporter._convertToUserFriendly(PlaylistImporter._getBaseName(dirName));
-        const success = await this._generatePlaylist(playlistName, dirName);
-        debug(`TT: ${dirName}: ${success} on creating playlists`);
-        await this._getItemsFromDir(source, dirName, playlistName, options);
+    foundry.applications.apps.FilePicker.implementation
+      .browse(source, path, options)
+      .then(async (resp) => {
+        try {
+          const localDirs = resp.dirs || [];
+          let finishedDirs = 0;
+          // $('#total_playlists').html((localDirs.length));
+          const dirName = resp.target;
+          const playlistName = PlaylistImporter._convertToUserFriendly(PlaylistImporter._getBaseName(dirName));
+          const success = await this._generatePlaylist(playlistName, dirName);
+          debug(`TT: ${dirName}: ${success} on creating playlists`);
+          await this._getItemsFromDir(source, dirName, playlistName, options);
 
-        if (game.settings.get(CONSTANTS.MODULE_NAME, "skipEmptyFolders")) {
-          this._deletePlaylistIfEmpty(playlistName);
-        }
-
-        for (const dirName of localDirs) {
-          if (resp.target != dirName && !this._blackList.includes(dirName)) {
-            finishedDirs = this._searchOnSubFolder(source, dirName, options, playlistName, finishedDirs);
-            this._blackList.push(dirName);
+          if (game.settings.get(CONSTANTS.MODULE_NAME, "skipEmptyFolders")) {
+            this._deletePlaylistIfEmpty(playlistName);
           }
+
+          for (const dirName of localDirs) {
+            if (resp.target != dirName && !this._blackList.includes(dirName)) {
+              finishedDirs = this._searchOnSubFolder(source, dirName, options, playlistName, finishedDirs);
+              this._blackList.push(dirName);
+            }
+          }
+
+          debug(`Finished directories: ${++finishedDirs}`);
+
+          debug(`Operation Completed. Thank you!`);
+          debug(`Total playlists: ${this._blackList.length}`);
+          this._playlistCompletePrompt();
+        } finally {
+          this._blackList = [];
         }
-
-        debug(`Finished directories: ${++finishedDirs}`);
-
-        debug(`Operation Completed. Thank you!`);
-        debug(`Total playlists: ${this._blackList.length}`);
-        this._playlistCompletePrompt();
-      } finally {
-        this._blackList = [];
-      }
-    });
+      })
+      .catch((err) => {
+        warn(`Cannot read the folder "${path}" from the "${source}" storage : ${err?.message ?? err}`, true);
+      });
   }
 
   _blackList = [];
