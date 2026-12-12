@@ -334,7 +334,7 @@ Any issues, bugs, or feature requests are always welcome to be reported directly
 
 ## License
 
-- **Project license.** [GNU General Public License, version 3](LICENSE).
+- **Project license.** [MIT License](LICENSE).
 - **Foundry Virtual Tabletop.** The platform’s [End User License Agreement](https://foundryvtt.com/article/license/) includes the Limited License for Package Development.
 
 See **[Third-party notices](THIRD_PARTY_NOTICES.md)** for the upstream license references.
