@@ -1,0 +1,4 @@
+{
+  "extends": "./jsconfig.json",
+  "include": ["src/**/*.js", "build/**/*.js", "vite.config.js", "eslint.config.js"]
+}

@@ -32,7 +32,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "node --test",
-    "check": "npm run lint && npm run format:check && npm run types:check && npm run docs && npm test && npm run build && node build/check-dist.js",
+    "check": "npm run lint && npm run format:check && npm run types:check && npm run docs:check && npm test && npm run build && node build/check-dist.js",
     "verify:package": "node build/verify-package.js",
     "release:prepare": "node build/release.js",
     "link": "node build/link.js",
@@ -42,7 +42,8 @@
     "rename-module": "node build/rename.js",
     "types": "tsc -p jsconfig.json",
     "types:check": "npm run types && tsc -p jsconfig.validation.json",
-    "docs": "typedoc --options typedoc.json",
+    "docs": "typedoc --options typedoc.json --treatWarningsAsErrors false",
+    "docs:check": "typedoc --options typedoc.json",
     "format:staged": "lint-staged",
     "prepare": "node build/install-git-hooks.js"
   },
