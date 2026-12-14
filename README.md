@@ -147,7 +147,7 @@ The screenshot shows a sample configuration (folder import enabled, delete befor
 | Skip empty folders                           | `false`          | Does not create a playlist for a folder without audio files.                                                                  |
 | Enable debugging                             | `false`          | Prints the debug messages of the module in the browser console.                                                               |
 
-**Songs** is the internal memory of the imported tracks (a hidden world setting, `config: false`): the **Playlist-Importer Memory Clear** button of the sidebar **Settings** tab resets it.
+To clear the record of imported tracks, select **Playlist-Importer Memory Clear** in the sidebar’s **Settings** tab.
 
 ## Attributions
 
@@ -164,41 +164,7 @@ French: Thanks to Clement for providing the French translation.
 
 ## Performance
 
-The duplicate check is a lookup on the sounds of the target playlist plus the world-level memory of the imported tracks (`Songs`), so the cost of an import is dominated by the number of files and by the storage: every folder is browsed once and the sounds are added one by one.
-
-Two practical consequences:
-
-- the track names should be unique across the folders, because the memory is keyed by playlist and track name;
-- a large library is faster on a local `data` folder than on a remote S3 bucket, where every browse and every file read is a network round trip.
-
-## The new import method
-
-The new import method "neoBeginPlaylistImport", enabled by the **Use the new folder structure creation method** setting, works like this:
-
-- first it get all the module settings in variables for later uses
-- Then it initialize a FILO (first in, last out) stack by adding the setted "Base music directory" first
-- then it start the main import loop, it pop an element (dad folder) from the stack and "work" on it
-    - It make the child folders of the dad folder, and put them in the stack as well for recursivity
-    - make the playlist for the dad folder (let call it dad playlist)
-    - import all audio files in the dad playlist
-
-It also do a lot of other work in the main loop such as :
-
-- tagging folders and playlists so we can delete only what the module imported
-- creating and updating the progress bar prompt
-- checking for duplicates, skipping empty folders, filtering to import only audio files, sanitize audio names...
-
-### For the progress bar prompt
-
-Here some explain on how the progress bar work :
-all the creation is on the **"\_playlistStatusPrompt"** method
-
-- first it count with the helper method **"\_countTotalAudioFiles"** all folders, playlists and audio files in the directories structure
-- Then it create all DOM elements (the texts, the progress bar, a div that contain all)
-- Make the FoundryVTT Dialog that will be the popup/prompt
-- Finally return a big JS Object that contain all elements to update the progress bar in the prompt (the totals, the current values and the FoundryVtt Dialog object)
-
-And for updating this big object we use another method that we call in the import loop **"\_incrementPlaylistStatusPromptProgressBar"**, we pass the big object **"\_playlistStatusPrompt"** return to us and the increment we want to add to our counters and the method will update the values and the text of our progress Dialog/prompt.
+Give each track in a playlist a unique name so the duplicate check keeps every song. Large libraries usually import faster from local storage because browsing an S3 folder and reading each file require network requests.
 
 ## Drag and Drop
 
@@ -233,39 +199,6 @@ for all the targets :
 - with the "Enable duplicate checking" setting enabled, an audio file already present in the target playlist is skipped
 - dropping on a folder created by the module uploads the audio files inside that folder path, without repeating the configured base directory
 
-### For the technical side of the Drop
-
-it start on the hook for when the PLAYLIST/AUDIO tab appear on the in game screen
-linked to this method : `hookRenderPlaylistDirectory`
-
-the first step is to add the `event listener`
-[website for a quick tuto on event listener](https://www.w3schools.com/js/js_htmldom_eventlistener.asp)
-
-to the `directoriesList` DOM Element, on the in game screen, it represent the big space in the TAB where are displayed all the playlists and audios
-when this `directoriesList` Element receive a `drop` event we act.
-
-come the difficult part, we parse all the elements that can be put inside this `directoriesList` father element
-theres a lot of other DOM Element (text, div...) all theses element are different depending on if there is a Folder, or a playlists or an audio files...
-
-so I parsed a lot manually with experimentation and the debug/dev mode of my navigator...
-
-the two things we must receive from that big parsing and engineering are :
-
-- The `targetType` which tell us if user DROP the files on a playlist, on the plain father element or a folder element, this element will tell us which behaviours to adopt / what to do next on the code.
-- And the name of which Playlist of Folder (`targettedPlaylistName` / `targettedFolderName`) the user DROP the files on, this element will be used to know on which playlist/folder we must import the audio files and I got theses element by experimenting a lot too.
-
-once this big step passed we can pass all the informations into another function that will manage the import and upload of the audio files.
-the `_DropImportAudioFiles` of the `PLIMP` object.
-
-we pass :
-
-- the `targetType`
-- the `targettedFolderName`
-- the `targettedPlaylistName`
-- and the `audioFiles`
-
-and now on the `_DropImportAudioFiles` method, we use same brick of code to adapt our behaviours based on the `targetType`, based of what said before on the drag and drop part of the document, we take a lot of infos and variables from the settings, then we create some folder or playlist, create a directory on the system for the folder part, and at last we can launch the upload of the audio files and then Import them once on the server.
-
 ## Known limitations
 
 - The import is a client-side loop: the tab must stay open until the progress prompt closes, and a reload in the middle of an import leaves the work half done (a new import completes it).
@@ -273,60 +206,6 @@ and now on the `_DropImportAudioFiles` method, we use same brick of code to adap
 - The configured storage must exist and be readable: an unreachable folder or an `s3` source without an S3 configuration stops the import with a warning (`Cannot read the folder "..." from the "..." storage`).
 - The duplicate memory is keyed by playlist and track name, so two different files with the same name in the same folder are imported once.
 - The track names are cleaned up by the **Reassign Regex** setting: an aggressive regex can make two different files collide.
-
-## Build
-
-The module uses the build toolchain of [foundryvtt-module-template](https://github.com/p4535992/foundryvtt-module-template).
-See [Development](wiki/development.md) for the complete command reference.
-
-## Install all packages
-
-```bash
-npm install
-```
-
-### dev
-
-`dev` builds a development bundle with source maps.
-
-```bash
-npm run dev
-```
-
-### build
-
-`build` creates the installable distribution in `dist/playlist_import`.
-
-```bash
-npm run build
-```
-
-### watch
-
-`watch` rebuilds the bundle when a source file changes.
-
-```bash
-npm run watch
-```
-
-### check
-
-`check` runs the lint, formatting, type declaration, documentation, test, build and
-distribution verification steps.
-
-```bash
-npm run check
-```
-
-### format
-
-`format` applies Prettier using the configuration in [.prettierrc.json](./.prettierrc.json).
-
-```bash
-npm run format
-```
-
-## [Changelog](./CHANGELOG.md)
 
 ## Issues
 

@@ -29,6 +29,8 @@ are development dependencies only; the module has no runtime dependency.
 
 ## Commands
 
+Run `npm install` in the repository root to install the dependencies. Formatting uses the [Prettier configuration](../.prettierrc.json).
+
 | Command                           | Purpose                                                                |
 | --------------------------------- | ---------------------------------------------------------------------- |
 | `npm run build`                   | Production bundle in `dist/playlist_import`.                           |
@@ -72,3 +74,21 @@ Three files must agree, and `npm run lint:json` fails when they do not:
   fully annotated yet.
 - `upstream.json` is not used: the module adopts the toolchain, not the template runtime, so
   there is no upstream file set to compare.
+
+## Folder import and progress reporting
+
+With **Use the new folder structure creation method** enabled, `neoBeginPlaylistImport` reads the settings and puts the base music directory on a stack. For each directory it creates the child folders, pushes them onto the stack and imports audio files into the matching playlist. It applies the naming rules, filters unsupported files and honours the duplicate and empty-folder settings.
+
+The importer tags the folders and playlists it creates so cleanup can distinguish them from manually created documents. Duplicate checks use both the playlist’s current sounds and the hidden `Songs` world setting, keyed by playlist and track name.
+
+`_playlistStatusPrompt` calls `_countTotalAudioFiles` to count folders, playlists and audio files, then creates the dialog and progress controls. The import loop passes the returned state to `_incrementPlaylistStatusPromptProgressBar` to update the counters and display.
+
+## Handling dropped audio
+
+`hookRenderPlaylistDirectory` attaches a drop listener to the directory list. It determines whether the target is empty space, a folder or a playlist. It passes `targetType`, `targettedFolderName`, `targettedPlaylistName` and `audioFiles` to `PLIMP._DropImportAudioFiles`.
+
+The handler selects the upload path from the settings and destination, creates the necessary folders and playlists, and imports the sounds. See [Drag and Drop](../README.md#drag-and-drop) for the behavior of each target.
+
+## README guidelines
+
+Write the [README](../README.md) for GMs and players. Keep installation, configuration, examples, compatibility, support and credits there. When updating the project or importing template changes, keep the source layout, internal implementation, build commands, checks and release instructions in this guide. Record release history in [CHANGELOG.md](../CHANGELOG.md).
