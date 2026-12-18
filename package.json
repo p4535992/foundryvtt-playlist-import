@@ -39,7 +39,6 @@
     "foundry": "node build/foundry.js",
     "pack": "node build/packs.js pack",
     "unpack": "node build/packs.js unpack",
-    "rename-module": "node build/rename.js",
     "types": "tsc -p jsconfig.json",
     "types:check": "npm run types && tsc -p jsconfig.validation.json",
     "docs": "typedoc --options typedoc.json --treatWarningsAsErrors false",

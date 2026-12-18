@@ -1,5 +1,5 @@
 /**
- * Validate and transform the authored module identity.
+ * Validate the authored module identity and translation keys.
  * @module
  */
 
@@ -9,13 +9,6 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { PROJECT_ROOT, readManifest } from "./config.js";
 import { parseReleaseTag } from "./verify-package.js";
-
-/**
- * Authored root namespace of each localization file.
- * The published module keeps its historical `PLAYLIST_IMPORT` root so existing
- * translation keys and user overrides stay valid after the build.
- */
-export const LANGUAGE_NAMESPACE = "PLAYLIST_IMPORT";
 
 /**
  * Fail validation when identity metadata disagrees.
@@ -74,25 +67,33 @@ export async function validateProjectIdentity({ projectRoot = PROJECT_ROOT } = {
 }
 
 /**
- * Replace the language namespace structurally and return UTF-8 bytes.
+ * Read and validate a translation file without changing the source.
  * @param {Buffer} bytes
  * @param {{moduleId: string, filename?: string}} options
- * @returns {Buffer}
+ * @returns {Record<string, unknown>}
  */
-export function renderLanguageSource(bytes, { moduleId, filename = "Language source" }) {
-  requireIdentity(/^[a-z][a-z0-9_-]*$/u.test(moduleId), "A valid module ID is required to render translations.");
+export function parseLanguageSource(bytes, { moduleId, filename = "Language source" }) {
+  requireIdentity(/^[a-z][a-z0-9_-]*$/u.test(moduleId), "A valid module ID is required to validate translations.");
   const translations = JSON.parse(bytes.toString("utf8"));
   requireIdentity(
     translations && typeof translations === "object" && !Array.isArray(translations),
     `${filename} must contain a JSON object.`,
   );
-  // Authored catalogs may nest their keys under the module namespace or use flat
-  // dotted keys. Both shapes are preserved; only the formatting is normalized.
-  const namespaced = Object.hasOwn(translations, LANGUAGE_NAMESPACE);
-  const contents = namespaced ? translations[LANGUAGE_NAMESPACE] : translations;
-  requireIdentity(
-    contents && typeof contents === "object" && !Array.isArray(contents),
-    `${filename} ${LANGUAGE_NAMESPACE} must be an object.`,
-  );
-  return Buffer.from(`${JSON.stringify(namespaced ? { [LANGUAGE_NAMESPACE]: contents } : contents, null, 2)}\n`);
+  // Keep the historical nested catalog format available alongside flat keys.
+  const legacy = "PLAYLIST_IMPORT";
+  for (const [key, value] of Object.entries(translations)) {
+    if (key === "I18N.LANGUAGE" || key === "I18N.MAINTAINERS") continue;
+    if (key === legacy || key === moduleId) {
+      requireIdentity(
+        value && typeof value === "object" && !Array.isArray(value),
+        `${filename} ${key} must be an object.`,
+      );
+    } else {
+      requireIdentity(
+        key.startsWith(`${moduleId}.`),
+        `${filename} must use the ${moduleId}. prefix for its translation keys.`,
+      );
+    }
+  }
+  return translations;
 }

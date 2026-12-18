@@ -44,14 +44,6 @@
  * @typedef {{name: string, id: number, size: number, state: string, digest?: string}} RemoteAsset
  */
 /**
- * File contents before a planned project identity change.
- * @typedef {{file: string, relative: string, before: string}} IdentityFile
- */
-/**
- * Requested project metadata changes.
- * @typedef {{projectRoot?: string, id?: string, title?: string, description?: string, version?: string, repository?: string}} RenameOptions
- */
-/**
  * Vite build options shared by staging and development.
  * @typedef {{projectRoot?: string, command?: "serve" | "build", mode?: string, outRoot?: string, watchMode?: boolean}} BuildOptions
  */

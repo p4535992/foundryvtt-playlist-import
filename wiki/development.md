@@ -66,9 +66,8 @@ Three files must agree, and `npm run lint:json` fails when they do not:
 
 - The module id keeps the underscore (`playlist_import`) because it is the published install
   directory and world data key. The build tools therefore accept `[a-z0-9_-]` in the id.
-- Translation catalogs keep the historical `PLAYLIST_IMPORT` namespace and flat dotted keys,
-  so existing keys and user overrides stay valid. `build/identity.js` accepts both the flat
-  and the nested shape.
+- Translation catalogs use flat keys with the `playlist_import.` prefix. The build preserves
+  credit keys and also accepts the historical nested `PLAYLIST_IMPORT` format.
 - `engines.node` has no upper bound so the toolchain runs on the installed Node release.
 - TypeDoc reports undocumented symbols instead of failing, because the legacy runtime is not
   fully annotated yet.
