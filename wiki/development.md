@@ -5,9 +5,8 @@ its own published runtime and package identity.
 
 ## Requirements
 
-- Node.js 24.14.1 or later. `.nvmrc` selects the Node 24 line; the local toolchain also runs
-  on newer Node releases because `engines.node` is `>=24.14.1`.
-- npm and the committed `package-lock.json` for reproducible installs.
+- The Node.js version pinned in `.nvmrc` for development and CI.
+- The npm version in the `packageManager` field of `package.json` and the committed `package-lock.json`.
 - A separate, licensed Foundry VTT installation for runtime checks.
 
 Foundry runs the generated `module.js`. Vite, Sass, ESLint, Prettier, TypeScript and TypeDoc

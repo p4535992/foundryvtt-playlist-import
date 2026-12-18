@@ -18,7 +18,7 @@
   "engines": {
     "node": ">=24.14.1"
   },
-  "packageManager": "npm@11.6.2",
+  "packageManager": "npm@11.21.3",
   "scripts": {
     "dev": "node build/build.js --mode development",
     "watch": "node build/build.js --mode development --watch",

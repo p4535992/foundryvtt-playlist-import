@@ -118,6 +118,17 @@ jobs:
           }
           NODE
 
+      - name: Use the npm version pinned in package.json
+        shell: bash
+        run: |
+          spec=$(node -p 'require("./package.json").packageManager')
+          [[ "$spec" =~ ^npm@[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "npm@$(npm --version)" != "$spec" ]]; then
+            npm install --global --ignore-scripts --no-audit --no-fund "$spec"
+          fi
+          test "npm@$(npm --version)" = "$spec"
+          echo "Node $(node --version), $spec"
+
       - name: Install the locked dependencies
         run: npm ci
 
