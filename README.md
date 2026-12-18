@@ -14,8 +14,6 @@
 
 ![GitHub all releases](https://img.shields.io/github/downloads/p4535992/foundryvtt-playlist-import/total?style=for-the-badge)
 
-[![Translation status](https://weblate.foundryvtt-hub.com/widgets/playlist_import/-/287x66-black.png)](https://weblate.foundryvtt-hub.com/engage/playlist_import/)
-
 ### If you want to buy me a coffee [![alt-text](https://img.shields.io/badge/-Patreon-%23ff424d?style=for-the-badge)](https://www.patreon.com/p4535992)
 
 This module aims to simplify the process of adding multiple music tracks to Foundry VTT, allowing for bulk importation of songs.
