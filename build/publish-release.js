@@ -257,8 +257,9 @@ function assertExpectedAssets(assets) {
  * @param {string} artifactDirectory
  * @param {ReleaseRequest} request
  * @param {string} repository
+ * @param {string} projectRoot
  */
-function loadArtifacts(artifactDirectory, request, repository) {
+function loadArtifacts(artifactDirectory, request, repository, projectRoot) {
   const directory = path.resolve(artifactDirectory);
   const info = fs.lstatSync(directory);
   if (!info.isDirectory() || info.isSymbolicLink()) throw new Error("Artifacts must be in a regular directory.");
@@ -275,6 +276,7 @@ function loadArtifacts(artifactDirectory, request, repository) {
     };
   });
   const verified = verifyPackage({
+    projectRoot,
     manifestPath: path.join(directory, "module.json"),
     zipPath: path.join(directory, "module.zip"),
     tag: request.tag,
@@ -304,7 +306,7 @@ export async function publishRelease({
 }) {
   const request = normalizeReleaseRequest(version, channel, commit);
   validateRepository(repository);
-  const artifacts = loadArtifacts(artifactDirectory, request, repository);
+  const artifacts = loadArtifacts(artifactDirectory, request, repository, projectRoot);
   api ??= createGitHubApi(process.env.GH_TOKEN);
   const base = `/repos/${repository}`;
   const currentCommit = await tagCommit(api, base, request.tag);

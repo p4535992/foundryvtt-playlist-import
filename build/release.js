@@ -49,7 +49,7 @@ function prepareArtifactDirectory(directory, moduleDirectory) {
   if (output === PROJECT_ROOT || output === path.parse(output).root) {
     throw new Error("Use a dedicated artifacts directory.");
   }
-  for (const name of ["src", "build", "utils", "wiki", ".github", ".git"]) {
+  for (const name of ["src", "packs-src", "build", "utils", "wiki", "tests", ".github", ".git"]) {
     const relative = path.relative(path.join(PROJECT_ROOT, name), output);
     if (relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative))) {
       throw new Error("Artifacts must not replace project source files.");
@@ -189,7 +189,13 @@ export function updateReleaseBody(existingBody, installationSection, changelogSe
  * @param {PackageInput} options
  * @returns {PackageOutput}
  */
-export function packageExistingDirectory({ moduleDirectory, artifactDirectory, tag, repository }) {
+export function packageExistingDirectory({
+  moduleDirectory,
+  artifactDirectory,
+  tag,
+  repository,
+  projectRoot = PROJECT_ROOT,
+}) {
   const { version } = parseReleaseTag(tag);
   const urls = releaseUrls(repository, tag);
   const output = prepareArtifactDirectory(artifactDirectory, moduleDirectory);
@@ -205,7 +211,7 @@ export function packageExistingDirectory({ moduleDirectory, artifactDirectory, t
   });
   const manifestBytes = Buffer.from(JSON.stringify(manifest, null, 4) + "\n");
   files.set("module.json", manifestBytes);
-  const { changelog } = verifyModuleFiles(files, { tag, repository, release: true });
+  const { changelog } = verifyModuleFiles(files, { tag, repository, projectRoot, release: true });
   const archiveFiles = new Map([...files].map(([name, bytes]) => [manifest.id + "/" + name, bytes]));
   const zipBytes = encodeZip(archiveFiles);
   const manifestPath = path.join(output, "module.json");
@@ -213,7 +219,7 @@ export function packageExistingDirectory({ moduleDirectory, artifactDirectory, t
   try {
     writeAtomic(manifestPath, manifestBytes);
     writeAtomic(zipPath, zipBytes);
-    verifyPackage({ manifestPath, zipPath, tag, repository });
+    verifyPackage({ manifestPath, zipPath, tag, repository, projectRoot });
     const section = renderInstallationSection({ tag, repository, moduleId: manifest.id });
     writeAtomic(path.join(output, "install-section.md"), section + "\n");
     writeAtomic(path.join(output, "changelog-section.md"), renderChangelogSection(changelog) + "\n");
@@ -221,7 +227,7 @@ export function packageExistingDirectory({ moduleDirectory, artifactDirectory, t
     for (const name of ARTIFACT_NAMES) fs.rmSync(path.join(output, name), { force: true });
     throw error;
   }
-  return { manifest, manifestPath, zipPath, fileCount: files.size };
+  return { manifest, manifestPath, zipPath, projectRoot, fileCount: files.size };
 }
 
 /**

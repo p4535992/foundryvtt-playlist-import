@@ -1,6 +1,6 @@
 {
   "name": "playlist_import",
-  "version": "14.0.2",
+  "version": "14.0.3",
   "description": "Speeds up the process of importing your sounds",
   "private": true,
   "type": "module",

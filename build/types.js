@@ -17,11 +17,11 @@
  */
 /**
  * Input staged for a release.
- * @typedef {{tag: string, repository: string, moduleDirectory: string, artifactDirectory: string}} PackageInput
+ * @typedef {{tag: string, repository: string, moduleDirectory: string, artifactDirectory: string, projectRoot?: string}} PackageInput
  */
 /**
  * Paths and metadata of the two assets produced by release preparation.
- * @typedef {{manifest: Manifest, manifestPath: string, zipPath: string, fileCount: number}} PackageOutput
+ * @typedef {{manifest: Manifest, manifestPath: string, zipPath: string, fileCount: number, projectRoot: string}} PackageOutput
  */
 /**
  * Human-authored notes selected for a release tag.
@@ -29,7 +29,7 @@
  */
 /**
  * Optional release-specific verification parameters.
- * @typedef {{release?: boolean, tag?: string, repository?: string}} VerifyOptions
+ * @typedef {{release?: boolean, tag?: string, repository?: string, projectRoot?: string}} VerifyOptions
  */
 /**
  * Outcome of directory or archive verification.
