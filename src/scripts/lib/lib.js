@@ -101,46 +101,55 @@ import CONSTANTS from "../constants.js";
 // ================================
 // export let debugEnabled = 0;
 // 0 = none, warnings = 1, debug = 2, all = 3
+/** Log a message and optional context when module debugging is enabled. */
 export function debug(msg, args = "") {
   if (game.settings.get(CONSTANTS.MODULE_NAME, "debug")) {
     console.log(`DEBUG | ${CONSTANTS.MODULE_NAME} | ${msg}`, args);
   }
   return msg;
 }
+/** Write a message prefixed with the module name to the console. */
 export function log(message) {
   message = `${CONSTANTS.MODULE_NAME} | ${message}`;
   console.log(message.replace("<br>", "\n"));
   return message;
 }
+/** Display a Foundry notification and return its prefixed message. */
 export function notify(message) {
   message = `${CONSTANTS.MODULE_NAME} | ${message}`;
   ui.notifications?.notify(message);
   console.log(message.replace("<br>", "\n"));
   return message;
 }
+/** Log an informational message and optionally display it in Foundry. */
 export function info(info, notify = false) {
   info = `${CONSTANTS.MODULE_NAME} | ${info}`;
   if (notify) ui.notifications?.info(info);
   console.log(info.replace("<br>", "\n"));
   return info;
 }
+/** Log a warning and optionally display it in Foundry. */
 export function warn(warning, notify = false) {
   warning = `${CONSTANTS.MODULE_NAME} | ${warning}`;
   if (notify) ui.notifications?.warn(warning);
   console.warn(warning.replace("<br>", "\n"));
   return warning;
 }
+/** Report an error and return an Error object for the caller. */
 export function error(error, notify = true) {
   error = `${CONSTANTS.MODULE_NAME} | ${error}`;
   if (notify) ui.notifications?.error(error);
   return new Error(error.replace("<br>", "\n"));
 }
+/** Log the current timestamp through the warning logger. */
 export function timelog(message) {
   warn(Date.now(), message);
 }
+/** Look up a translation and trim surrounding whitespace. */
 export const i18n = (key) => {
   return game.i18n.localize(key)?.trim();
 };
+/** Substitute values into a translation and trim the result. */
 export const i18nFormat = (key, data = {}) => {
   return game.i18n.format(key, data)?.trim();
 };
@@ -149,6 +158,7 @@ export const i18nFormat = (key, data = {}) => {
 //   // 0 = none, warnings = 1, debug = 2, all = 3
 //   if (debugEnabled >= 3) CONFIG.debug.hooks = true;
 // };
+/** Build the warning markup for a module dialog. */
 export function dialogWarning(message, icon = "fas fa-exclamation-triangle") {
   return `<p class="${CONSTANTS.MODULE_NAME}-dialog">
         <i style="font-size:3rem;" class="${icon}"></i><br><br>
@@ -157,6 +167,7 @@ export function dialogWarning(message, icon = "fas fa-exclamation-triangle") {
     </p>`;
 }
 
+/** Log the file picker targets when debugging is enabled. */
 export function debugListOfFilePicker(msg, list = [0]) {
   if (game.settings.get(CONSTANTS.MODULE_NAME, "debug")) {
     for (var index in list) {
@@ -169,20 +180,24 @@ export function debugListOfFilePicker(msg, list = [0]) {
 }
 // =====================================================
 
+/** Create the upload directory if the file picker cannot resolve it. */
 export function createUploadFolderIfMissing(originFolder, uploadFolderPath) {
   return getFolder(originFolder, uploadFolderPath)
     .then((location) => location.target === "." && createFolder(originFolder, uploadFolderPath))
     .catch(() => createFolder(originFolder, uploadFolderPath));
 }
 
+/** Browse a directory using the active Foundry file picker. */
 export function getFolder(source, target) {
   return foundry.applications.apps.FilePicker.implementation.browse(source, target);
 }
 
+/** Create a directory on the selected Foundry storage source. */
 export function createFolder(source, target, options = {}) {
   return foundry.applications.apps.FilePicker.implementation.createDirectory(source, target, options);
 }
 
+/** Upload dropped audio files and add their paths as sounds to the named playlist. */
 export async function handleAudioFiles(event, files, playlistName, uploadFolderPath) {
   const target = uploadFolderPath;
   let sounds = [];
@@ -210,6 +225,7 @@ export async function handleAudioFiles(event, files, playlistName, uploadFolderP
   // }
 }
 
+/** Handle audio file drops on playlist names and delegate other drops to Foundry. */
 export async function playlistDirectoryPrototypeOnDropHandler(wrapped, ...args) {
   const [event] = args;
   event.preventDefault();

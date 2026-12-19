@@ -1,5 +1,6 @@
 import CONSTANTS from "./constants.js";
 
+/** Register the playlist import, audio playback and debugging settings. */
 export const registerSettings = function () {
   game.settings.register(CONSTANTS.MODULE_NAME, "songs", {
     name: `${CONSTANTS.MODULE_NAME}.Songs`,
